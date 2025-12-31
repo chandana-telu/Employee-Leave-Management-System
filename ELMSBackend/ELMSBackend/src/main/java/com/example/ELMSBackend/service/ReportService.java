@@ -21,7 +21,7 @@ public class ReportService {
     @Autowired
     private LeaveTypeRepository typeRepo;
 
-    private List<LeaveReportDTO> monthlyReport(int month){
+    public List<LeaveReportDTO> monthlyReport(int month){
         Map<Long, String> typeMap = typeRepo.findAll()
                                     .stream()
                                     .collect(Collectors.toMap(

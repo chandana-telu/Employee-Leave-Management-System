@@ -2,6 +2,7 @@ package com.example.ELMSBackend.service;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -49,6 +50,22 @@ public class LeaveService {
         request.setAppliedOn(LocalDate.now());
 
         return leaveRepo.save(request);
+    }
+
+    public List<LeaveRequest> getEmployeeLeaves(Long employeeId){
+        return leaveRepo.findByEmployeeId(employeeId);
+    }
+
+    public void cancelLeave(Long requestId){
+        LeaveRequest request = leaveRepo.findById(requestId)
+                                        .orElseThrow();
+        
+        if(!request.getStatus().equals("PENDING")){
+            throw new RuntimeException("Only Pending leaves can be cancelled");
+        }
+
+        request.setStatus("CANCELLED");
+        leaveRepo.save(request);
     }
     
 }

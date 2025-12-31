@@ -9,7 +9,7 @@ import com.example.ELMSBackend.entity.LeaveRequest;
 
 public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long>{
     
-    List<LeaveRequest> findEmployeeId(Long employeeId);
+    List<LeaveRequest> findByEmployeeId(Long employeeId);
     
     @Query("""
             SELECT lr.leaveTypeId, COUNT(lr)
