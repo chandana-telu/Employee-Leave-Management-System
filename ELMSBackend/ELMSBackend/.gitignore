@@ -1,4 +1,5 @@
 HELP.md
+target/
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
@@ -35,3 +36,14 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+
+# Environment
+application.properties
+application.yml

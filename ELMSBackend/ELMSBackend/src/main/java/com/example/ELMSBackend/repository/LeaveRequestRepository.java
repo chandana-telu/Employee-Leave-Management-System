@@ -19,4 +19,10 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
             """)
     List<Object[]> getMonthlyReport(int month);
     
+     @Query("""
+            SELECT lr
+            FROM LeaveRequest lr
+            WHERE MONTH(lr.startDate) = :month
+            """)
+    List<LeaveRequest> findByMonth(int month);
 }
