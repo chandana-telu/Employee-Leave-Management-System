@@ -1,0 +1,96 @@
+<div class="bg-background-light min-h-screen flex flex-col lg:flex-row font-display">
+
+  <!-- LEFT IMAGE SECTION -->
+  <div class="relative h-[35vh] min-h-[260px] w-full lg:min-h-screen lg:w-1/2">
+    <div class="absolute inset-0 bg-cover bg-center"
+         style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuDL_KFZG8mJRkS_t39kbaulmRrHm-abb0howmFD2MaF_RfhVJcTE1SjQ3i96vn1yb4-00CcwisTUu0iW7ca3KMjd9-YNYOVxknF7ItaeBZqb5lXB1qCCA7XLyTg1Vkh-g4j_sRB2GpfHhisuDdKCAjzDvv4MUz2G2izfVrHa2UG7GpEbYsC1ged83nwGJ13o0yFvc0hD_rSwEpsX6MQ8xe2zgxn-CiAemzd-bvXu7potgf8Q0avyC4sHpxdXj7YU-JqEMf7-nidODgY')">
+      <div class="absolute inset-0 bg-black/50"></div>
+    </div>
+
+    <div class="absolute bottom-8 left-8 text-white">
+      <p class="uppercase text-sm opacity-80">Internal System</p>
+      <h2 class="text-3xl font-bold">Employee Portal</h2>
+    </div>
+  </div>
+
+  <!-- RIGHT LOGIN FORM -->
+  <div class="flex-1 flex items-center justify-center px-6">
+    <form class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg"
+          (ngSubmit)="login()">
+
+      <h3 class="text-2xl font-bold mb-2 text-center">Welcome Back</h3>
+      <p class="text-gray-500 text-center mb-6">Please enter your details</p>
+
+      <!-- EMAIL -->
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-1">
+  Email <span class="text-red-500">*</span>
+</label>
+
+<input
+  type="email"
+  name="username"
+  [(ngModel)]="username"
+  #emailRef="ngModel"
+  required
+  pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$"
+  placeholder="name@gmail.com"
+  class="w-full h-12 rounded-lg border px-4 focus:ring-2 focus:ring-primary"
+/>
+
+<div class="text-red-500 text-sm mt-1" *ngIf="emailRef.invalid && emailRef.touched">
+  Email is required and must be a valid @gmail.com address
+</div>
+
+
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="mb-2">
+        <label class="block text-sm font-medium mb-1">
+  Password <span class="text-red-500">*</span>
+</label>
+
+<input
+  type="password"
+  name="password"
+  [(ngModel)]="password"
+  #passRef="ngModel"
+  required
+  minlength="7"
+  placeholder="••••••••"
+  class="w-full h-12 rounded-lg border px-4 focus:ring-2 focus:ring-primary"
+/>
+
+<div class="text-red-500 text-sm mt-1" *ngIf="passRef.invalid && passRef.touched">
+  Password is required (minimum 7 characters)
+</div>
+
+      </div>
+
+      <!-- LOGIN BUTTON -->
+      <button
+        type="submit"
+        class="w-full h-12 bg-primary text-white rounded-lg font-semibold hover:bg-blue-600 transition mt-4">
+        Log In
+      </button>
+
+      <!-- FORGOT PASSWORD LINK -->
+      <div class="text-center mt-4">
+        <a class="text-primary text-sm cursor-pointer hover:underline"
+           (click)="goToForgot()">
+          Forgot Password?
+        </a>
+      </div>
+
+      <!-- CREATE ACCOUNT -->
+      <p class="text-center mt-4 text-sm">
+        Don’t have an account?
+        <span class="text-primary cursor-pointer hover:underline"
+              (click)="goToRegister()">
+          Create Account
+        </span>
+      </p>
+    </form>
+  </div>
+</div>
