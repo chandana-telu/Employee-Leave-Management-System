@@ -23,17 +23,11 @@ public class ReportService {
     @Autowired
     private LeaveTypeRepository typeRepo;
 
-    public List<LeaveReportDTO> getMonthlyReport(int month){
-        List<LeaveRequest> requests = leaveRepo.findByMonth(month);
+    public List<LeaveReportDTO> getMonthlyReport(int month) {
+        List<Object[]> results = leaveRepo.getMonthlyReport(month);
         
-        return requests.stream()
-                .map(req -> {
-                    LeaveType type = typeRepo.findById(req.getLeaveTypeId()).orElse(null);
-                    return new LeaveReportDTO(
-                        type != null ? type.getName() : "Unknown",
-                        (long) req.getTotalDays()
-                    );
-                })
+        return results.stream()
+                .map(row -> new LeaveReportDTO((String) row[1], (Long) row[2]))  // name, count
                 .collect(Collectors.toList());
     }
 
@@ -41,12 +35,16 @@ public class ReportService {
         List<LeaveRequest> requests = leaveRepo.findByEmployeeId(employeeId);
         
         return requests.stream()
-                .map(req -> {
-                    LeaveType type = typeRepo.findById(req.getLeaveTypeId()).orElse(null);
-                    return new LeaveReportDTO(
-                        type != null ? type.getName() : "Unknown",
-                        (long) req.getTotalDays()
-                    );
+                .collect(Collectors.groupingBy(
+                    LeaveRequest::getLeaveTypeId,
+                    Collectors.summingInt(LeaveRequest::getTotalDays)
+                ))
+                .entrySet().stream()
+                .map(entry -> {
+                    String typeName = typeRepo.findById(entry.getKey())
+                            .map(LeaveType::getName)
+                            .orElse("Unknown");
+                    return new LeaveReportDTO(typeName, entry.getValue());
                 })
                 .collect(Collectors.toList());
     }
@@ -62,5 +60,4 @@ public class ReportService {
         
         return summary;
     }
-    
 }
