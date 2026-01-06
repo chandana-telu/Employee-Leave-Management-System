@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import com.example.ELMSBackend.entity.LeaveType;
 import com.example.ELMSBackend.repository.LeaveTypeRepository;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class LeaveTypeService {
@@ -19,6 +20,19 @@ public class LeaveTypeService {
     }
 
     public LeaveType saveLeaveType(LeaveType leaveType) {
+        if (leaveType.getId() != null) {
+            // For updates, check if entity exists
+            Optional<LeaveType> existing = leaveTypeRepository.findById(leaveType.getId());
+            if (existing.isPresent()) {
+                LeaveType existingType = existing.get();
+                existingType.setName(leaveType.getName());
+                existingType.setMaxDaysPerYear(leaveType.getMaxDaysPerYear());
+                existingType.setPaid(leaveType.isPaid());
+                existingType.setCarryForward(leaveType.isCarryForward());
+                existingType.setRequiresDocument(leaveType.isRequiresDocument());
+                return leaveTypeRepository.save(existingType);
+            }
+        }
         return leaveTypeRepository.save(leaveType);
     }
 

@@ -36,51 +36,66 @@ public class AdminService {
     }
     
     public Map<String, Object> getDashboardStats() {
-        Map<String, Object> stats = new HashMap<>();
-        
-        // Total employees count
-        long totalEmployees = userRepository.count();
-        stats.put("totalEmployees", totalEmployees);
-        
-        // Leaves this month
-        LocalDate startOfMonth = LocalDate.now().withDayOfMonth(1);
-        LocalDate endOfMonth = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth());
-        List<LeaveRequest> thisMonthLeaves = leaveRequestRepository.findByStartDateBetween(startOfMonth, endOfMonth);
-        stats.put("leavesThisMonth", thisMonthLeaves.size());
-        
-        // Pending requests
-        List<LeaveRequest> pendingRequests = leaveRequestRepository.findByStatus("PENDING");
-        stats.put("pendingRequests", pendingRequests.size());
-        
-        // On leave today
-        LocalDate today = LocalDate.now();
-        List<LeaveRequest> onLeaveToday = leaveRequestRepository.findByStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatus(today, today, "APPROVED");
-        stats.put("onLeaveToday", onLeaveToday.size());
-        
-        return stats;
+        try {
+            Map<String, Object> stats = new HashMap<>();
+            
+            // Total employees count (all users)
+            long totalEmployees = userRepository.count();
+            stats.put("totalEmployees", totalEmployees);
+            
+            // Leaves this month
+            LocalDate startOfMonth = LocalDate.now().withDayOfMonth(1);
+            LocalDate endOfMonth = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth());
+            List<LeaveRequest> thisMonthLeaves = leaveRequestRepository.findByStartDateBetween(startOfMonth, endOfMonth);
+            stats.put("leavesThisMonth", thisMonthLeaves.size());
+            
+            // Pending requests
+            List<LeaveRequest> pendingRequests = leaveRequestRepository.findByStatus("PENDING");
+            stats.put("pendingRequests", pendingRequests.size());
+            
+            // On leave today
+            LocalDate today = LocalDate.now();
+            List<LeaveRequest> onLeaveToday = leaveRequestRepository.findByStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatus(today, today, "APPROVED");
+            stats.put("onLeaveToday", onLeaveToday.size());
+            
+            System.out.println("Admin Dashboard Stats: " + stats);
+            return stats;
+        } catch (Exception e) {
+            System.err.println("Error in AdminService.getDashboardStats: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     public List<Map<String, Object>> getManagerLeaveRequests() {
-        List<User> managers = userRepository.findByRole("MANAGER");
-        List<Map<String, Object>> managerRequests = new ArrayList<>();
-        
-        for (User manager : managers) {
-            List<LeaveRequest> requests = leaveRequestRepository.findByEmployeeId(manager.getId());
-            for (LeaveRequest request : requests) {
-                Map<String, Object> requestData = new HashMap<>();
-                requestData.put("id", request.getId());
-                requestData.put("managerName", manager.getName());
-                requestData.put("department", manager.getDepartment());
-                requestData.put("leaveType", getLeaveTypeName(request.getLeaveTypeId()));
-                requestData.put("startDate", request.getStartDate());
-                requestData.put("endDate", request.getEndDate());
-                requestData.put("totalDays", request.getTotalDays());
-                requestData.put("status", request.getStatus());
-                managerRequests.add(requestData);
+        try {
+            List<User> managers = userRepository.findByRole("MANAGER");
+            List<Map<String, Object>> managerRequests = new ArrayList<>();
+            
+            for (User manager : managers) {
+                List<LeaveRequest> requests = leaveRequestRepository.findByEmployeeId(manager.getId());
+                for (LeaveRequest request : requests) {
+                    Map<String, Object> requestData = new HashMap<>();
+                    requestData.put("id", request.getId());
+                    requestData.put("managerName", manager.getName());
+                    requestData.put("department", manager.getDepartment());
+                    requestData.put("leaveType", getLeaveTypeName(request.getLeaveTypeId()));
+                    requestData.put("startDate", request.getStartDate());
+                    requestData.put("endDate", request.getEndDate());
+                    requestData.put("totalDays", request.getTotalDays());
+                    requestData.put("status", request.getStatus());
+                    requestData.put("reason", request.getReason());
+                    managerRequests.add(requestData);
+                }
             }
+            
+            System.out.println("Found " + managerRequests.size() + " manager leave requests from " + managers.size() + " managers");
+            return managerRequests;
+        } catch (Exception e) {
+            System.err.println("Error in AdminService.getManagerLeaveRequests: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
         }
-        
-        return managerRequests;
     }
     
     public void approveLeaveRequest(Long requestId) {
@@ -100,23 +115,30 @@ public class AdminService {
     }
     
     public List<Map<String, Object>> getAllEmployees() {
-        List<User> users = userRepository.findAll();
-        List<Map<String, Object>> employees = new ArrayList<>();
-        
-        for (User user : users) {
-            Map<String, Object> employeeData = new HashMap<>();
-            employeeData.put("id", user.getId());
-            employeeData.put("name", user.getName());
-            employeeData.put("email", user.getEmail());
-            employeeData.put("role", user.getRole());
-            employeeData.put("department", user.getDepartment());
-            employeeData.put("managerId", user.getManagerId());
-            employeeData.put("managerName", getManagerName(user.getManagerId()));
-            employeeData.put("status", user.getStatus());
-            employees.add(employeeData);
+        try {
+            List<User> users = userRepository.findAll();
+            List<Map<String, Object>> employees = new ArrayList<>();
+            
+            for (User user : users) {
+                Map<String, Object> employeeData = new HashMap<>();
+                employeeData.put("id", user.getId());
+                employeeData.put("name", user.getName());
+                employeeData.put("email", user.getEmail());
+                employeeData.put("role", user.getRole());
+                employeeData.put("department", user.getDepartment());
+                employeeData.put("managerId", user.getManagerId());
+                employeeData.put("managerName", getManagerName(user.getManagerId()));
+                employeeData.put("status", user.getStatus());
+                employees.add(employeeData);
+            }
+            
+            System.out.println("Found " + employees.size() + " employees");
+            return employees;
+        } catch (Exception e) {
+            System.err.println("Error in AdminService.getAllEmployees: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
         }
-        
-        return employees;
     }
     
     public List<Map<String, Object>> getAllManagers() {
@@ -238,14 +260,16 @@ public class AdminService {
         long pendingCount = allRequests.stream().filter(r -> "PENDING".equals(r.getStatus())).count();
         summary.put("pendingCount", pendingCount);
         
+        System.out.println("Reports Summary: " + summary);
         return summary;
     }
     
     public List<Map<String, Object>> getMonthlyTrends() {
         List<Map<String, Object>> trends = new ArrayList<>();
+        int currentYear = LocalDate.now().getYear();
         
         for (int month = 1; month <= 12; month++) {
-            LocalDate startOfMonth = LocalDate.of(2025, month, 1);
+            LocalDate startOfMonth = LocalDate.of(currentYear, month, 1);
             LocalDate endOfMonth = startOfMonth.withDayOfMonth(startOfMonth.lengthOfMonth());
             
             List<LeaveRequest> monthlyRequests = leaveRequestRepository.findByStartDateBetween(startOfMonth, endOfMonth);
@@ -264,6 +288,7 @@ public class AdminService {
             trends.add(trend);
         }
         
+        System.out.println("Monthly trends for year " + currentYear + ": " + trends.size() + " months");
         return trends;
     }
     
@@ -279,17 +304,36 @@ public class AdminService {
                 deptLeaves.addAll(leaveRequestRepository.findByEmployeeId(emp.getId()));
             }
             
+            // Calculate total days taken
+            int totalDays = deptLeaves.stream().mapToInt(LeaveRequest::getTotalDays).sum();
+            
             Map<String, Object> deptUsage = new HashMap<>();
             deptUsage.put("department", dept);
             deptUsage.put("employeeCount", deptEmployees.size());
             deptUsage.put("totalLeaves", deptLeaves.size());
-            deptUsage.put("avgDaysPerEmployee", deptEmployees.size() > 0 ? deptLeaves.size() / deptEmployees.size() : 0);
-            deptUsage.put("mostUsedType", "Annual Leave"); // Simplified
-            deptUsage.put("utilizationRate", Math.min(85, 20 + (int)(Math.random() * 65))); // Mock data
+            deptUsage.put("avgDaysPerEmployee", deptEmployees.size() > 0 ? totalDays / deptEmployees.size() : 0);
+            
+            // Find most used leave type
+            String mostUsedType = "Annual Leave"; // Default
+            if (!deptLeaves.isEmpty()) {
+                Map<Long, Long> typeCount = deptLeaves.stream()
+                    .collect(Collectors.groupingBy(LeaveRequest::getLeaveTypeId, Collectors.counting()));
+                Long mostUsedTypeId = typeCount.entrySet().stream()
+                    .max(Map.Entry.comparingByValue())
+                    .map(Map.Entry::getKey)
+                    .orElse(1L);
+                mostUsedType = getLeaveTypeName(mostUsedTypeId);
+            }
+            deptUsage.put("mostUsedType", mostUsedType);
+            
+            // Calculate utilization rate (percentage of annual leave used)
+            int utilizationRate = deptEmployees.size() > 0 ? Math.min(100, (totalDays * 100) / (deptEmployees.size() * 20)) : 0;
+            deptUsage.put("utilizationRate", utilizationRate);
             
             usage.add(deptUsage);
         }
         
+        System.out.println("Department usage calculated for " + departments.size() + " departments");
         return usage;
     }
     

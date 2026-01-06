@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 
@@ -20,14 +20,14 @@ import { HttpClient } from '@angular/common/http';
               <div class="flex-shrink-0">
                 <div class="h-8 w-8 bg-blue-500 rounded-md flex items-center justify-center">
                   <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 515.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 919.288 0M15 7a3 3 0 11-6 0 3 3 0 616 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                   </svg>
                 </div>
               </div>
               <div class="ml-5 w-0 flex-1">
                 <dl>
                   <dt class="text-sm font-medium text-gray-500 truncate">Total Employees</dt>
-                  <dd class="text-lg font-medium text-gray-900">{{ stats.totalEmployees }}</dd>
+                  <dd class="text-lg font-medium text-gray-900">{{ stats?.totalEmployees || 0 }}</dd>
                 </dl>
               </div>
             </div>
@@ -47,7 +47,7 @@ import { HttpClient } from '@angular/common/http';
               <div class="ml-5 w-0 flex-1">
                 <dl>
                   <dt class="text-sm font-medium text-gray-500 truncate">Leaves This Month</dt>
-                  <dd class="text-lg font-medium text-gray-900">{{ stats.leavesThisMonth }}</dd>
+                  <dd class="text-lg font-medium text-gray-900">{{ stats?.leavesThisMonth || 0 }}</dd>
                 </dl>
               </div>
             </div>
@@ -67,7 +67,7 @@ import { HttpClient } from '@angular/common/http';
               <div class="ml-5 w-0 flex-1">
                 <dl>
                   <dt class="text-sm font-medium text-gray-500 truncate">Pending Requests</dt>
-                  <dd class="text-lg font-medium text-gray-900">{{ stats.pendingRequests }}</dd>
+                  <dd class="text-lg font-medium text-gray-900">{{ stats?.pendingRequests || 0 }}</dd>
                 </dl>
               </div>
             </div>
@@ -87,7 +87,7 @@ import { HttpClient } from '@angular/common/http';
               <div class="ml-5 w-0 flex-1">
                 <dl>
                   <dt class="text-sm font-medium text-gray-500 truncate">On Leave Today</dt>
-                  <dd class="text-lg font-medium text-gray-900">{{ stats.onLeaveToday }}</dd>
+                  <dd class="text-lg font-medium text-gray-900">{{ stats?.onLeaveToday || 0 }}</dd>
                 </dl>
               </div>
             </div>
@@ -147,6 +147,9 @@ import { HttpClient } from '@angular/common/http';
                           class="text-red-600 hover:text-red-900">Reject</button>
                 </td>
               </tr>
+              <tr *ngIf="managerRequests.length === 0">
+                <td colspan="6" class="px-6 py-8 text-center text-gray-500">No manager leave requests found</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -164,7 +167,7 @@ export class AdminDashboardComponent implements OnInit {
   
   managerRequests: any[] = [];
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.loadDashboardStats();
@@ -173,15 +176,36 @@ export class AdminDashboardComponent implements OnInit {
 
   loadDashboardStats() {
     this.http.get<any>('http://localhost:8080/api/admin/dashboard/stats').subscribe({
-      next: (data) => this.stats = data,
-      error: (error) => console.error('Error loading stats:', error)
+      next: (data) => {
+        console.log('Admin dashboard stats loaded:', data);
+        this.stats = { ...data };
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading admin stats:', error);
+        this.stats = {
+          totalEmployees: 0,
+          leavesThisMonth: 0,
+          pendingRequests: 0,
+          onLeaveToday: 0
+        };
+        this.cdr.detectChanges();
+      }
     });
   }
 
   loadManagerRequests() {
     this.http.get<any[]>('http://localhost:8080/api/admin/manager-requests').subscribe({
-      next: (data) => this.managerRequests = data,
-      error: (error) => console.error('Error loading manager requests:', error)
+      next: (data) => {
+        console.log('Manager requests loaded:', data);
+        this.managerRequests = [...data];
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading manager requests:', error);
+        this.managerRequests = [];
+        this.cdr.detectChanges();
+      }
     });
   }
 

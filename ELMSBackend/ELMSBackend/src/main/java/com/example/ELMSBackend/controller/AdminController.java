@@ -31,12 +31,24 @@ public class AdminController {
     // Dashboard endpoints
     @GetMapping("/dashboard/stats")
     public ResponseEntity<Map<String, Object>> getDashboardStats() {
-        return ResponseEntity.ok(adminService.getDashboardStats());
+        try {
+            return ResponseEntity.ok(adminService.getDashboardStats());
+        } catch (Exception e) {
+            System.err.println("Error in getDashboardStats: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @GetMapping("/manager-requests")
     public ResponseEntity<List<Map<String, Object>>> getManagerRequests() {
-        return ResponseEntity.ok(adminService.getManagerLeaveRequests());
+        try {
+            return ResponseEntity.ok(adminService.getManagerLeaveRequests());
+        } catch (Exception e) {
+            System.err.println("Error in getManagerRequests: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @PutMapping("/approve-request/{id}")
@@ -54,12 +66,24 @@ public class AdminController {
     // Employee management endpoints
     @GetMapping("/employees")
     public ResponseEntity<List<Map<String, Object>>> getAllEmployees() {
-        return ResponseEntity.ok(adminService.getAllEmployees());
+        try {
+            return ResponseEntity.ok(adminService.getAllEmployees());
+        } catch (Exception e) {
+            System.err.println("Error in getAllEmployees: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @GetMapping("/managers")
     public ResponseEntity<List<Map<String, Object>>> getAllManagers() {
-        return ResponseEntity.ok(adminService.getAllManagers());
+        try {
+            return ResponseEntity.ok(adminService.getAllManagers());
+        } catch (Exception e) {
+            System.err.println("Error in getAllManagers: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @PostMapping("/employees")
@@ -87,29 +111,59 @@ public class AdminController {
     // Leave policy endpoints
     @GetMapping("/leave-policy")
     public ResponseEntity<Map<String, Object>> getLeavePolicy() {
-        return ResponseEntity.ok(adminService.getLeavePolicy());
+        try {
+            return ResponseEntity.ok(adminService.getLeavePolicy());
+        } catch (Exception e) {
+            System.err.println("Error in getLeavePolicy: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @PutMapping("/leave-policy")
     public ResponseEntity<Void> updateLeavePolicy(@RequestBody Map<String, Object> policyData) {
-        adminService.updateLeavePolicy(policyData);
-        return ResponseEntity.ok().build();
+        try {
+            adminService.updateLeavePolicy(policyData);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            System.err.println("Error in updateLeavePolicy: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     // Reports endpoints
     @GetMapping("/reports/summary")
     public ResponseEntity<Map<String, Object>> getReportsSummary() {
-        return ResponseEntity.ok(adminService.getReportsSummary());
+        try {
+            return ResponseEntity.ok(adminService.getReportsSummary());
+        } catch (Exception e) {
+            System.err.println("Error in getReportsSummary: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @GetMapping("/reports/monthly-trends")
     public ResponseEntity<List<Map<String, Object>>> getMonthlyTrends() {
-        return ResponseEntity.ok(adminService.getMonthlyTrends());
+        try {
+            return ResponseEntity.ok(adminService.getMonthlyTrends());
+        } catch (Exception e) {
+            System.err.println("Error in getMonthlyTrends: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @GetMapping("/reports/department-usage")
     public ResponseEntity<List<Map<String, Object>>> getDepartmentUsage() {
-        return ResponseEntity.ok(adminService.getDepartmentUsage());
+        try {
+            return ResponseEntity.ok(adminService.getDepartmentUsage());
+        } catch (Exception e) {
+            System.err.println("Error in getDepartmentUsage: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     @GetMapping("/reports/export/excel")

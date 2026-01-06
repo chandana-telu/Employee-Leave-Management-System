@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -38,8 +38,8 @@ import { HttpClient } from '@angular/common/http';
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ leaveType.maxDaysPerYear }}</td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                      [ngClass]="leaveType.isPaid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
-                  {{ leaveType.isPaid ? 'Yes' : 'No' }}
+                      [ngClass]="leaveType.paid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                  {{ leaveType.paid ? 'Yes' : 'No' }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
@@ -58,6 +58,9 @@ import { HttpClient } from '@angular/common/http';
                 <button (click)="editLeaveType(leaveType)" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
                 <button (click)="deleteLeaveType(leaveType.id)" class="text-red-600 hover:text-red-900">Delete</button>
               </td>
+            </tr>
+            <tr *ngIf="leaveTypes.length === 0">
+              <td colspan="6" class="px-6 py-8 text-center text-gray-500">No leave types found</td>
             </tr>
           </tbody>
         </table>
@@ -81,7 +84,7 @@ import { HttpClient } from '@angular/common/http';
               </div>
               <div class="space-y-3">
                 <div class="flex items-center">
-                  <input type="checkbox" formControlName="isPaid" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+                  <input type="checkbox" formControlName="paid" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
                   <label class="ml-2 block text-sm text-gray-900">Paid Leave</label>
                 </div>
                 <div class="flex items-center">
@@ -117,60 +120,80 @@ export class AdminLeaveTypeManagementComponent implements OnInit {
   leaveTypeForm: FormGroup;
   editingLeaveType: any = null;
 
-  constructor(private http: HttpClient, private fb: FormBuilder) {
+  constructor(private http: HttpClient, private fb: FormBuilder, private cdr: ChangeDetectorRef) {
     this.leaveTypeForm = this.fb.group({
       name: ['', Validators.required],
       maxDaysPerYear: [0, [Validators.required, Validators.min(1)]],
-      isPaid: [false],
+      paid: [false],
       carryForward: [false],
       requiresDocument: [false]
     });
   }
 
   ngOnInit() {
+    console.log('Leave type management initializing...');
     this.loadLeaveTypes();
   }
 
   loadLeaveTypes() {
+    console.log('Loading leave types...');
     this.http.get<any[]>('http://localhost:8080/api/leave-types').subscribe({
-      next: (data) => this.leaveTypes = data,
-      error: (error) => console.error('Error loading leave types:', error)
+      next: (data) => {
+        console.log('Leave types loaded:', data);
+        this.leaveTypes = [...data];
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading leave types:', error);
+        this.leaveTypes = [];
+        this.cdr.detectChanges();
+      }
     });
   }
 
   editLeaveType(leaveType: any) {
-    this.editingLeaveType = leaveType;
+    console.log('Editing leave type:', leaveType);
+    this.editingLeaveType = { ...leaveType };
     this.leaveTypeForm.patchValue({
       name: leaveType.name,
       maxDaysPerYear: leaveType.maxDaysPerYear,
-      isPaid: leaveType.isPaid,
+      paid: leaveType.paid,
       carryForward: leaveType.carryForward,
       requiresDocument: leaveType.requiresDocument
     });
     this.showEditModal = true;
+    this.showCreateModal = false;
+    console.log('Form values after patch:', this.leaveTypeForm.value);
   }
 
   saveLeaveType() {
     if (this.leaveTypeForm.valid) {
       const formData = this.leaveTypeForm.value;
+      console.log('Saving leave type:', formData);
       
       if (this.showCreateModal) {
+        console.log('Creating new leave type');
         this.http.post('http://localhost:8080/api/leave-types', formData).subscribe({
-          next: () => {
+          next: (response) => {
+            console.log('Leave type created successfully:', response);
             this.loadLeaveTypes();
             this.closeModal();
           },
           error: (error) => console.error('Error creating leave type:', error)
         });
-      } else {
+      } else if (this.showEditModal && this.editingLeaveType) {
+        console.log('Updating leave type with ID:', this.editingLeaveType.id);
         this.http.put(`http://localhost:8080/api/leave-types/${this.editingLeaveType.id}`, formData).subscribe({
-          next: () => {
+          next: (response) => {
+            console.log('Leave type updated successfully:', response);
             this.loadLeaveTypes();
             this.closeModal();
           },
           error: (error) => console.error('Error updating leave type:', error)
         });
       }
+    } else {
+      console.log('Form is invalid:', this.leaveTypeForm.errors);
     }
   }
 
@@ -184,9 +207,16 @@ export class AdminLeaveTypeManagementComponent implements OnInit {
   }
 
   closeModal() {
+    console.log('Closing modal');
     this.showCreateModal = false;
     this.showEditModal = false;
     this.editingLeaveType = null;
-    this.leaveTypeForm.reset();
+    this.leaveTypeForm.reset({
+      name: '',
+      maxDaysPerYear: 0,
+      paid: false,
+      carryForward: false,
+      requiresDocument: false
+    });
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -19,56 +19,58 @@ import { HttpClient } from '@angular/common/http';
 
       <!-- Employee Table -->
       <div class="bg-white shadow rounded-lg overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manager</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr *ngFor="let employee of employees" class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="flex items-center">
-                  <div class="h-10 w-10 bg-gray-300 rounded-full flex items-center justify-center">
-                    <span class="text-sm font-medium text-gray-700">{{ employee.name?.charAt(0) }}</span>
-                  </div>
-                  <div class="ml-4">
-                    <div class="text-sm font-medium text-gray-900">{{ employee.name }}</div>
-                  </div>
-                </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ employee.email }}</td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                      [ngClass]="getRoleClass(employee.role)">
-                  {{ employee.role }}
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ employee.department }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ employee.managerName || 'N/A' }}</td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                      [ngClass]="employee.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
-                  {{ employee.status }}
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <button (click)="editEmployee(employee)" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
-                <button (click)="toggleStatus(employee)" 
-                        class="text-yellow-600 hover:text-yellow-900 mr-3">
-                  {{ employee.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}
-                </button>
-                <button (click)="deleteEmployee(employee.id)" class="text-red-600 hover:text-red-900">Delete</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manager</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <tr *ngFor="let employee of employees" class="hover:bg-gray-50">
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-xs font-medium text-gray-700">{{ employee.name?.charAt(0) }}</span>
+                      </div>
+                      <div class="ml-3">
+                        <div class="text-sm font-medium text-gray-900">{{ employee.name }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{{ employee.email }}</td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
+                          [ngClass]="getRoleClass(employee.role)">
+                      {{ employee.role }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{{ employee.department }}</td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{{ employee.managerName || 'N/A' }}</td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
+                          [ngClass]="employee.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                      {{ employee.status }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
+                    <button (click)="editEmployee(employee)" class="text-indigo-600 hover:text-indigo-900 mr-2">Edit</button>
+                    <button (click)="toggleStatus(employee)" 
+                            class="text-yellow-600 hover:text-yellow-900 mr-2">
+                      {{ employee.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}
+                    </button>
+                    <button (click)="deleteEmployee(employee.id)" class="text-red-600 hover:text-red-900">Delete</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+        </div>
       </div>
     </div>
 
@@ -141,7 +143,7 @@ export class AdminEmployeeManagementComponent implements OnInit {
   employeeForm: FormGroup;
   editingEmployee: any = null;
 
-  constructor(private http: HttpClient, private fb: FormBuilder) {
+  constructor(private http: HttpClient, private fb: FormBuilder, private cdr: ChangeDetectorRef) {
     this.employeeForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -153,21 +155,40 @@ export class AdminEmployeeManagementComponent implements OnInit {
   }
 
   ngOnInit() {
+    console.log('Employee management initializing...');
     this.loadEmployees();
     this.loadManagers();
   }
 
   loadEmployees() {
+    console.log('Loading employees...');
     this.http.get<any[]>('http://localhost:8080/api/admin/employees').subscribe({
-      next: (data) => this.employees = data,
-      error: (error) => console.error('Error loading employees:', error)
+      next: (data) => {
+        console.log('Employees loaded:', data);
+        this.employees = [...data];
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading employees:', error);
+        this.employees = [];
+        this.cdr.detectChanges();
+      }
     });
   }
 
   loadManagers() {
+    console.log('Loading managers...');
     this.http.get<any[]>('http://localhost:8080/api/admin/managers').subscribe({
-      next: (data) => this.managers = data,
-      error: (error) => console.error('Error loading managers:', error)
+      next: (data) => {
+        console.log('Managers loaded:', data);
+        this.managers = [...data];
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading managers:', error);
+        this.managers = [];
+        this.cdr.detectChanges();
+      }
     });
   }
 
