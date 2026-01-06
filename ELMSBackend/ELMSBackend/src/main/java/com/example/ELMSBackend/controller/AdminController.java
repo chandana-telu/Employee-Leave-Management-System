@@ -1,32 +1,132 @@
 package com.example.ELMSBackend.controller;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import com.example.ELMSBackend.service.ReportService;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.ELMSBackend.entity.User;
+import com.example.ELMSBackend.service.AdminService;
 
 @RestController
 @RequestMapping("/api/admin")
 @CrossOrigin(origins = "http://localhost:4200")
 public class AdminController {
     
-    private final ReportService reportService;
+    private final AdminService adminService;
     
-    public AdminController(ReportService reportService) {
-        this.reportService = reportService;
+    public AdminController(AdminService adminService) {
+        this.adminService = adminService;
     }
-
-    @GetMapping("/reports/monthly/{month}")
-    public ResponseEntity<?> getMonthlyReport(@PathVariable int month) {
-        return ResponseEntity.ok(reportService.getMonthlyReport(month));
+    
+    // Dashboard endpoints
+    @GetMapping("/dashboard/stats")
+    public ResponseEntity<Map<String, Object>> getDashboardStats() {
+        return ResponseEntity.ok(adminService.getDashboardStats());
     }
-
-    @GetMapping("/reports/employee/{employeeId}")
-    public ResponseEntity<?> getEmployeeReport(@PathVariable Long employeeId) {
-        return ResponseEntity.ok(reportService.getEmployeeReport(employeeId));
+    
+    @GetMapping("/manager-requests")
+    public ResponseEntity<List<Map<String, Object>>> getManagerRequests() {
+        return ResponseEntity.ok(adminService.getManagerLeaveRequests());
     }
-
+    
+    @PutMapping("/approve-request/{id}")
+    public ResponseEntity<Void> approveRequest(@PathVariable Long id) {
+        adminService.approveLeaveRequest(id);
+        return ResponseEntity.ok().build();
+    }
+    
+    @PutMapping("/reject-request/{id}")
+    public ResponseEntity<Void> rejectRequest(@PathVariable Long id) {
+        adminService.rejectLeaveRequest(id);
+        return ResponseEntity.ok().build();
+    }
+    
+    // Employee management endpoints
+    @GetMapping("/employees")
+    public ResponseEntity<List<Map<String, Object>>> getAllEmployees() {
+        return ResponseEntity.ok(adminService.getAllEmployees());
+    }
+    
+    @GetMapping("/managers")
+    public ResponseEntity<List<Map<String, Object>>> getAllManagers() {
+        return ResponseEntity.ok(adminService.getAllManagers());
+    }
+    
+    @PostMapping("/employees")
+    public ResponseEntity<User> createEmployee(@RequestBody Map<String, Object> employeeData) {
+        return ResponseEntity.ok(adminService.createEmployee(employeeData));
+    }
+    
+    @PutMapping("/employees/{id}")
+    public ResponseEntity<User> updateEmployee(@PathVariable Long id, @RequestBody Map<String, Object> employeeData) {
+        return ResponseEntity.ok(adminService.updateEmployee(id, employeeData));
+    }
+    
+    @PutMapping("/employees/{id}/status")
+    public ResponseEntity<Void> updateEmployeeStatus(@PathVariable Long id, @RequestBody Map<String, String> statusData) {
+        adminService.updateEmployeeStatus(id, statusData.get("status"));
+        return ResponseEntity.ok().build();
+    }
+    
+    @DeleteMapping("/employees/{id}")
+    public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
+        adminService.deleteEmployee(id);
+        return ResponseEntity.ok().build();
+    }
+    
+    // Leave policy endpoints
+    @GetMapping("/leave-policy")
+    public ResponseEntity<Map<String, Object>> getLeavePolicy() {
+        return ResponseEntity.ok(adminService.getLeavePolicy());
+    }
+    
+    @PutMapping("/leave-policy")
+    public ResponseEntity<Void> updateLeavePolicy(@RequestBody Map<String, Object> policyData) {
+        adminService.updateLeavePolicy(policyData);
+        return ResponseEntity.ok().build();
+    }
+    
+    // Reports endpoints
     @GetMapping("/reports/summary")
-    public ResponseEntity<?> getSummaryReport() {
-        return ResponseEntity.ok(reportService.getSummaryReport());
+    public ResponseEntity<Map<String, Object>> getReportsSummary() {
+        return ResponseEntity.ok(adminService.getReportsSummary());
+    }
+    
+    @GetMapping("/reports/monthly-trends")
+    public ResponseEntity<List<Map<String, Object>>> getMonthlyTrends() {
+        return ResponseEntity.ok(adminService.getMonthlyTrends());
+    }
+    
+    @GetMapping("/reports/department-usage")
+    public ResponseEntity<List<Map<String, Object>>> getDepartmentUsage() {
+        return ResponseEntity.ok(adminService.getDepartmentUsage());
+    }
+    
+    @GetMapping("/reports/export/excel")
+    public ResponseEntity<byte[]> exportToExcel() {
+        byte[] excelData = adminService.exportReportsToExcel();
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                .header("Content-Disposition", "attachment; filename=leave-reports.xlsx")
+                .body(excelData);
+    }
+    
+    @GetMapping("/reports/export/pdf")
+    public ResponseEntity<byte[]> exportToPDF() {
+        byte[] pdfData = adminService.exportReportsToPDF();
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", "attachment; filename=leave-reports.pdf")
+                .body(pdfData);
     }
 }

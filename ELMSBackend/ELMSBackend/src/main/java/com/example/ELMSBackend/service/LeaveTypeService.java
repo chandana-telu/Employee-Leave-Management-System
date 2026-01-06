@@ -22,6 +22,10 @@ public class LeaveTypeService {
         return leaveTypeRepository.save(leaveType);
     }
 
+    public void deleteAllLeaveTypes() {
+        leaveTypeRepository.deleteAll();
+    }
+
     public void deleteLeaveType(Long id) {
         leaveTypeRepository.deleteById(id);
     }

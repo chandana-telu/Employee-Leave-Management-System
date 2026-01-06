@@ -5,11 +5,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "leave_types")
+@Table(name = "leave_types", uniqueConstraints = @UniqueConstraint(columnNames = "name"))
 @Data
 @NoArgsConstructor
 public class LeaveType {
@@ -18,10 +19,15 @@ public class LeaveType {
     private Long id;
     private String name;
     private int maxDaysPerYear;
+    private boolean isPaid;
+    private boolean carryForward;
+    private boolean requiresDocument;
     
-    // ✅ Constructor for seed data
-    public LeaveType(String name, int maxDaysPerYear) {
+    public LeaveType(String name, int maxDaysPerYear, boolean isPaid, boolean carryForward, boolean requiresDocument) {
         this.name = name;
         this.maxDaysPerYear = maxDaysPerYear;
+        this.isPaid = isPaid;
+        this.carryForward = carryForward;
+        this.requiresDocument = requiresDocument;
     }
 }

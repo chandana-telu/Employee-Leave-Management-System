@@ -1,63 +1,49 @@
 import { Routes } from '@angular/router';
-
-// AUTH
 import { LoginComponent } from './auth/login/login.component';
 import { RegisterComponent } from './auth/register/register.component';
-import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
-import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
-
-// LAYOUT
 import { LayoutComponent } from './layout/layout.component';
-
-// ADMIN
 import { AdminDashboardComponent } from './admin/dashboard/admin-dashboard.component';
-import { AdminEmployeesComponent } from './admin/employees/admin-employees.component';
-import { AdminLeaveTypesComponent } from './admin/leave-types/admin-leave-types.component';
+import { AdminEmployeeManagementComponent } from './admin/admin-employee-management.component';
+import { AdminLeaveTypeManagementComponent } from './admin/admin-leave-type-management.component';
+import { AdminLeavePolicyComponent } from './admin/admin-leave-policy.component';
 import { AdminReportsComponent } from './admin/reports/admin-reports.component';
-
-// MANAGER
 import { ManagerDashboardComponent } from './manager/dashboard/manager-dashboard.component';
 import { TeamCalendarComponent } from './manager/team-calendar/team-calendar.component';
+import { TeamManagementComponent } from './manager/team-management/team-management.component';
+import { ManagerReportsComponent } from './manager/reports/manager-reports.component';
+import { EmployeeDashboardComponent } from './employee/dashboard/employee-dashboard.component';
+import { RequestLeaveComponent } from './employee/request-leave/request-leave.component';
+import { LeaveHistoryComponent } from './employee/leave-history/leave-history.component';
+import { ManageLeavesComponent } from './employee/manage-leaves/manage-leaves.component';
+import { NotificationsComponent } from './employee/notifications/notifications.component';
 
 export const routes: Routes = [
-
-  // 🔐 AUTH (NO LAYOUT)
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'reset-password', component: ResetPasswordComponent },
-
-  {
-    path: 'admin/employees/add',
-    loadComponent: () =>
-      import('./admin/employees/add-employee.component')
-        .then(m => m.AddEmployeeComponent)
-  },
-
-  // 🧱 WITH LAYOUT
-  {
-  path: '',
-  component: LayoutComponent,
-  children: [
-    {
-      path: 'admin',
-      children: [
-        { path: 'dashboard', component: AdminDashboardComponent },
-        { path: 'employees', component: AdminEmployeesComponent },
-        { path: 'leave-types', component: AdminLeaveTypesComponent },
-        { path: 'reports', component: AdminReportsComponent }
-      ]
-    },
-    {
-      path: 'manager',
-      children: [
-        { path: 'dashboard', component: ManagerDashboardComponent },
-        { path: 'team-calendar', component: TeamCalendarComponent }
-      ]
-    }
-  ]
-},
-
+  
+  { path: '', component: LayoutComponent, children: [
+    { path: 'admin', children: [
+      { path: 'dashboard', component: AdminDashboardComponent },
+      { path: 'employees', component: AdminEmployeeManagementComponent },
+      { path: 'leave-types', component: AdminLeaveTypeManagementComponent },
+      { path: 'leave-policy', component: AdminLeavePolicyComponent },
+      { path: 'reports', component: AdminReportsComponent }
+    ]},
+    { path: 'manager', children: [
+      { path: 'dashboard', component: ManagerDashboardComponent },
+      { path: 'leave-request', component: RequestLeaveComponent },
+      { path: 'team-calendar', component: TeamCalendarComponent },
+      { path: 'team-management', component: TeamManagementComponent },
+      { path: 'reports', component: ManagerReportsComponent }
+    ]},
+    { path: 'employee', children: [
+      { path: 'dashboard', component: EmployeeDashboardComponent },
+      { path: 'request-leave', component: RequestLeaveComponent },
+      { path: 'leave-history', component: LeaveHistoryComponent },
+      { path: 'manage-leaves', component: ManageLeavesComponent },
+      { path: 'notifications', component: NotificationsComponent }
+    ]}
+  ]},
   { path: '**', redirectTo: 'login' }
 ];

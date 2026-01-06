@@ -1,141 +1,84 @@
-<div class="flex h-screen font-sans bg-slate-100">
-
-  <!-- SIDEBAR -->
-  <aside class="w-64 bg-white border-r flex flex-col">
-    <div class="p-6 border-b">
-      <h1 class="text-2xl font-bold text-blue-600">Admin Panel</h1>
+<div class="space-y-6">
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="h-8 w-8 bg-blue-500 rounded-md flex items-center justify-center">
+              <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Total Employees</dt>
+              <dd class="text-lg font-medium text-gray-900">{{ stats.totalEmployees }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <nav class="flex-1 p-4 space-y-2">
-      <a class="flex items-center gap-3 px-4 py-2 rounded bg-blue-100 text-blue-700 font-medium">
-        <span class="material-icons">dashboard</span>
-        Dashboard
-      </a>
-
-      <a class="flex items-center gap-3 px-4 py-2 rounded text-gray-600 hover:bg-gray-100">
-        <span class="material-icons">groups</span>
-        Employees
-      </a>
-
-      <a class="flex items-center gap-3 px-4 py-2 rounded text-gray-600 hover:bg-gray-100">
-        <span class="material-icons">event_note</span>
-        Leave Types
-      </a>
-
-      <a class="flex items-center gap-3 px-4 py-2 rounded text-gray-600 hover:bg-gray-100">
-        <span class="material-icons">settings</span>
-        Settings
-      </a>
-    </nav>
-
-    <div class="p-4 border-t">
-      <button
-        class="text-sm text-red-600 hover:underline"
-        (click)="logout()">
-        Log out
-      </button>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="h-8 w-8 bg-yellow-500 rounded-md flex items-center justify-center">
+              <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Pending Requests</dt>
+              <dd class="text-lg font-medium text-gray-900">{{ stats.pendingRequests }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
     </div>
-  </aside>
 
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 overflow-y-auto">
-
-    <!-- HEADER -->
-    <header class="bg-white border-b p-6">
-      <h2 class="text-3xl font-bold text-gray-800">Dashboard</h2>
-      <p class="text-gray-500 mt-1">
-        Welcome back, Admin! Here's what's happening today.
-      </p>
-    </header>
-
-    <!-- STATS -->
-    <section class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-      <div class="bg-white p-6 rounded shadow border">
-        <p class="text-sm text-gray-500">Total Employees</p>
-        <p class="text-3xl font-bold mt-2">{{ stats.totalEmployees }}</p>
-      </div>
-
-      <div class="bg-white p-6 rounded shadow border">
-        <p class="text-sm text-gray-500">Pending Requests</p>
-        <p class="text-3xl font-bold mt-2">{{ stats.pendingRequests }}</p>
-      </div>
-
-      <div class="bg-white p-6 rounded shadow border">
-        <p class="text-sm text-gray-500">On Leave Today</p>
-        <p class="text-3xl font-bold mt-2">{{ stats.onLeaveToday }}</p>
-      </div>
-
-      <div class="bg-white p-6 rounded shadow border">
-        <p class="text-sm text-gray-500">Issues Reported</p>
-        <p class="text-3xl font-bold mt-2">{{ stats.issuesReported }}</p>
-      </div>
-
-    </section>
-
-    <!-- TABLE -->
-    <section class="p-6">
-      <div class="bg-white rounded shadow border overflow-hidden">
-
-        <div class="p-6 border-b">
-          <h3 class="text-lg font-semibold text-gray-800">
-            Pending Leave Requests
-          </h3>
-          <p class="text-sm text-gray-500">
-            Review and take action on these requests.
-          </p>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="h-8 w-8 bg-green-500 rounded-md flex items-center justify-center">
+              <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v16a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">On Leave Today</dt>
+              <dd class="text-lg font-medium text-gray-900">{{ stats.onLeaveToday }}</dd>
+            </dl>
+          </div>
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
-              <tr>
-                <th class="px-6 py-3">Employee</th>
-                <th class="px-6 py-3">Leave Type</th>
-                <th class="px-6 py-3">Dates</th>
-                <th class="px-6 py-3">Days</th>
-                <th class="px-6 py-3">Reason</th>
-                <th class="px-6 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              <tr
-                *ngFor="let req of pendingRequests"
-                class="border-b hover:bg-gray-50">
-
-                <td class="px-6 py-4 font-medium text-gray-800">
-                  {{ req.employee }}
-                </td>
-
-                <td class="px-6 py-4">{{ req.leaveType }}</td>
-                <td class="px-6 py-4">{{ req.dates }}</td>
-                <td class="px-6 py-4">{{ req.days }}</td>
-                <td class="px-6 py-4 truncate max-w-xs">
-                  {{ req.reason }}
-                </td>
-
-                <td class="px-6 py-4 text-right">
-                  <button
-                    class="text-green-600 font-medium mr-3 hover:underline"
-                    (click)="approve(req)">
-                    Approve
-                  </button>
-
-                  <button
-                    class="text-red-600 font-medium hover:underline"
-                    (click)="deny(req)">
-                    Deny
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-
-          </table>
-        </div>
-
       </div>
-    </section>
+    </div>
 
-  </main>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="h-8 w-8 bg-red-500 rounded-md flex items-center justify-center">
+              <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Issues Reported</dt>
+              <dd class="text-lg font-medium text-gray-900">{{ stats.issuesReported }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

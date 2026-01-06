@@ -83,4 +83,22 @@ public class LeaveService {
         request.setStatus("CANCELLED");
         leaveRepo.save(request);
     }
+
+    public List<LeaveRequest> getApprovedLeaves() {
+        return leaveRepo.findByStatus("APPROVED");
+    }
+
+    public List<LeaveRequest> getPendingLeaves() {
+        return leaveRepo.findByStatus("PENDING");
+    }
+
+    public List<LeaveBalance> getLeaveBalance(Long employeeId) {
+        System.out.println("Getting leave balance for employee ID: " + employeeId);
+        List<LeaveBalance> balances = balanceRepo.findByEmployeeId(employeeId);
+        System.out.println("Found " + balances.size() + " leave balance records");
+        for (LeaveBalance balance : balances) {
+            System.out.println("Balance: " + balance.getLeaveTypeId() + ", Total: " + balance.getTotalDays() + ", Remaining: " + balance.getRemainingDays());
+        }
+        return balances;
+    }
 }

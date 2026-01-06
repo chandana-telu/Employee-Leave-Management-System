@@ -10,5 +10,6 @@ public class LeaveApplyDTO {
     private Long leaveTypeId;
     private LocalDate startDate;
     private LocalDate endDate;
+    private int totalDays;
     private String reason;
 }

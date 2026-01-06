@@ -19,6 +19,7 @@ public class LeaveBalance {
     private Long employeeId;
     private Long leaveTypeId;
 
+    private int totalDays;
     private int remainingDays;
     
 }

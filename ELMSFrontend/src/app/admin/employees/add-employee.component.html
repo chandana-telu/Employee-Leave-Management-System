@@ -1,161 +1,198 @@
-<!-- PAGE WRAPPER -->
-<div class="min-h-screen bg-gray-100">
-
+<div class="page-wrapper">
   <!-- TOP HEADER -->
-  <header class="bg-white border-b border-gray-200">
-    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-      <h1 class="text-xl font-bold text-blue-600">Admin Panel</h1>
-
-      <button class="text-gray-600 hover:text-gray-900">
+  <header class="top-header">
+    <div class="container">
+      <h1 class="panel-title">Admin Panel</h1>
+      <button class="menu-btn" type="button" aria-label="Open menu">
         <span class="material-icons">menu</span>
       </button>
     </div>
   </header>
 
   <!-- CONTENT -->
-  <main class="max-w-6xl mx-auto px-6 py-8">
-
+  <main class="main-content">
     <!-- BREADCRUMB -->
-    <nav class="text-sm text-gray-500 mb-3">
-      <span class="hover:text-blue-600 cursor-pointer" routerLink="/admin/employees">
-        Employees
-      </span>
-      <span class="mx-1">›</span>
-      <span class="text-gray-900 font-medium">Add New</span>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/admin/employees" class="breadcrumb-link">Employees</a>
+      <span class="breadcrumb-separator">›</span>
+      <span class="breadcrumb-current">Add New</span>
     </nav>
 
     <!-- PAGE TITLE -->
-    <h2 class="text-3xl font-bold text-gray-900 mb-1">
-      Add New Employee
-    </h2>
-    <p class="text-gray-500 mb-8">
-      Fill in the form below to create a new employee account.
-    </p>
+    <header class="page-header">
+      <h2 class="page-title">Add New Employee</h2>
+      <p class="page-subtitle">Fill in the form below to create a new employee account.</p>
+    </header>
 
     <!-- FORM CARD -->
-    <div class="bg-white rounded-xl shadow border border-gray-200 p-8">
-
-      <form class="space-y-6">
-
+    <div class="form-card">
+      <form #empForm="ngForm" (ngSubmit)="saveEmployee(empForm)" novalidate>
+        
         <!-- GRID -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
+        <div class="form-grid">
           <!-- FULL NAME -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              Full Name
-            </label>
+          <div class="form-group">
+            <label for="fullName" class="form-label">Full Name <span class="required">*</span></label>
             <input
+              id="fullName"
               type="text"
+              name="fullName"
+              [(ngModel)]="employee.fullName"
+              #fullNameRef="ngModel"
+              required
+              minlength="2"
               placeholder="e.g. John Doe"
-              class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              class="form-input"
+              aria-describedby="fullName-error"
             />
+            <div id="fullName-error" class="error-message" *ngIf="fullNameRef.invalid && fullNameRef.touched">
+              Full name is required (minimum 2 characters)
+            </div>
           </div>
 
           <!-- EMPLOYEE ID -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              Employee ID
-            </label>
+          <div class="form-group">
+            <label for="empId" class="form-label">Employee ID <span class="required">*</span></label>
             <input
+              id="empId"
               type="text"
+              name="empId"
+              [(ngModel)]="employee.empId"
+              #empIdRef="ngModel"
+              required
+              pattern="EMP-\d{3}"
               placeholder="e.g. EMP-001"
-              class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              class="form-input"
+              aria-describedby="empId-error"
             />
+            <div id="empId-error" class="error-message" *ngIf="empIdRef.invalid && empIdRef.touched">
+              Employee ID must be in format EMP-### (e.g., EMP-001)
+            </div>
           </div>
 
           <!-- EMAIL -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
-            </label>
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address <span class="required">*</span></label>
             <input
+              id="email"
               type="email"
+              name="email"
+              [(ngModel)]="employee.email"
+              #emailRef="ngModel"
+              required
+              email
               placeholder="e.g. john.doe@company.com"
-              class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              class="form-input"
+              aria-describedby="email-error"
             />
+            <div id="email-error" class="error-message" *ngIf="emailRef.invalid && emailRef.touched">
+              Please enter a valid email address
+            </div>
           </div>
 
           <!-- DEPARTMENT -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              Department
-            </label>
+          <div class="form-group">
+            <label for="department" class="form-label">Department <span class="required">*</span></label>
             <select
-              class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              id="department"
+              name="department"
+              [(ngModel)]="employee.department"
+              #deptRef="ngModel"
+              required
+              class="form-select"
+              aria-describedby="department-error"
             >
-              <option selected disabled>Select a department</option>
-              <option>Engineering</option>
-              <option>Marketing</option>
-              <option>Human Resources</option>
-              <option>Sales</option>
-              <option>Product</option>
+              <option value="" disabled>Select a department</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Human Resources">Human Resources</option>
+              <option value="Sales">Sales</option>
+              <option value="Product">Product</option>
             </select>
+            <div id="department-error" class="error-message" *ngIf="deptRef.invalid && deptRef.touched">
+              Please select a department
+            </div>
           </div>
 
           <!-- POSITION -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              Position
-            </label>
+          <div class="form-group">
+            <label for="position" class="form-label">Position <span class="required">*</span></label>
             <input
+              id="position"
               type="text"
+              name="position"
+              [(ngModel)]="employee.position"
+              #positionRef="ngModel"
+              required
+              minlength="2"
               placeholder="e.g. Senior Developer"
-              class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              class="form-input"
+              aria-describedby="position-error"
             />
+            <div id="position-error" class="error-message" *ngIf="positionRef.invalid && positionRef.touched">
+              Position is required (minimum 2 characters)
+            </div>
           </div>
 
           <!-- START DATE -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              Start Date
-            </label>
+          <div class="form-group">
+            <label for="startDate" class="form-label">Start Date <span class="required">*</span></label>
             <input
+              id="startDate"
               type="date"
-              class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              name="startDate"
+              [(ngModel)]="employee.startDate"
+              #startDateRef="ngModel"
+              required
+              class="form-input"
+              aria-describedby="startDate-error"
             />
+            <div id="startDate-error" class="error-message" *ngIf="startDateRef.invalid && startDateRef.touched">
+              Start date is required
+            </div>
           </div>
 
           <!-- STATUS -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              Status
-            </label>
+          <div class="form-group">
+            <label for="status" class="form-label">Status <span class="required">*</span></label>
             <select
-              class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              id="status"
+              name="status"
+              [(ngModel)]="employee.status"
+              #statusRef="ngModel"
+              required
+              class="form-select"
+              aria-describedby="status-error"
             >
-              <option>Active</option>
-              <option>Inactive</option>
-              <option>On Leave</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+              <option value="On Leave">On Leave</option>
             </select>
+            <div id="status-error" class="error-message" *ngIf="statusRef.invalid && statusRef.touched">
+              Please select a status
+            </div>
           </div>
-
         </div>
 
         <!-- ACTION BUTTONS -->
-        <div class="pt-6 border-t border-gray-200 flex justify-end gap-3">
-
+        <div class="form-actions">
           <button
             type="button"
             routerLink="/admin/employees"
-            class="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+            class="btn btn-secondary"
+            type="button"
           >
             Cancel
           </button>
-
           <button
             type="submit"
-            class="px-6 py-2.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 shadow"
+            [disabled]="empForm.invalid"
+            class="btn btn-primary"
           >
             Save Employee
           </button>
-
         </div>
-
       </form>
-
     </div>
-
   </main>
-
 </div>

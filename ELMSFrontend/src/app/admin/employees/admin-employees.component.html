@@ -1,116 +1,114 @@
-<div class="flex h-screen bg-gray-100">
-
-  <!-- Sidebar -->
-  <aside class="w-64 bg-white border-r hidden md:flex flex-col">
-    <div class="p-6 text-2xl font-bold text-blue-600">
-      Admin Panel
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">Employees</h2>
+      <p class="text-gray-600">Manage your team members</p>
     </div>
+    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center">
+      <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+      </svg>
+      Add Employee
+    </button>
+  </div>
 
-    <nav class="flex-1 px-4 space-y-2">
-      <a class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-100 rounded">
-        Dashboard
-      </a>
-
-      <a class="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-600 rounded font-medium">
-        Employees
-      </a>
-
-      <a class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-100 rounded">
-        Leave Types
-      </a>
-
-      <a class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-100 rounded">
-        Reports
-      </a>
-    </nav>
-
-    <div class="p-4 border-t">
-      <p class="text-sm font-semibold">Admin User</p>
-      <button class="text-xs text-blue-600 hover:underline">Logout</button>
-    </div>
-  </aside>
-
-  <!-- Main Content -->
-  <main class="flex-1 p-6 overflow-y-auto">
-
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <h1 class="text-3xl font-bold">Employees</h1>
-        <p class="text-sm text-gray-500">
-          Manage your organization employees
-        </p>
+  <!-- Search and Filter -->
+  <div class="bg-white p-4 rounded-lg shadow">
+    <div class="flex flex-col sm:flex-row gap-4">
+      <div class="flex-1">
+        <input type="text" placeholder="Search employees..." 
+               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
       </div>
-
-      <button
-  type="button"
-  routerLink="/admin/employees/add"
-  class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
->
- + Add Employee
-</button>
-
+      <select class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option>All Departments</option>
+        <option>Engineering</option>
+        <option>Marketing</option>
+        <option>HR</option>
+      </select>
     </div>
+  </div>
 
-    <!-- Stats -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white p-4 rounded shadow">
-        <p class="text-xs text-gray-500">Total Employees</p>
-        <p class="text-2xl font-bold">124</p>
-      </div>
-
-      <div class="bg-white p-4 rounded shadow">
-        <p class="text-xs text-gray-500">Active</p>
-        <p class="text-2xl font-bold text-green-600">118</p>
-      </div>
-
-      <div class="bg-white p-4 rounded shadow col-span-2">
-        <input
-          type="text"
-          placeholder="Search employees..."
-          class="w-full border px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
-    </div>
-
-    <!-- Employees Table -->
-    <div class="bg-white rounded shadow overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b">
-          <tr>
-            <th class="p-4 text-left">Name</th>
-            <th class="p-4 text-left">Employee ID</th>
-            <th class="p-4 text-left">Department</th>
-            <th class="p-4 text-left">Status</th>
-            <th class="p-4 text-right">Actions</th>
-          </tr>
-        </thead>
-
-        <tbody class="divide-y">
-          <tr *ngFor="let emp of employees" class="hover:bg-gray-50">
-            <td class="p-4 font-medium">{{ emp.name }}</td>
-            <td class="p-4">{{ emp.employeeId }}</td>
-            <td class="p-4">{{ emp.department }}</td>
-            <td class="p-4">
-              <span
-                class="px-2 py-1 text-xs rounded-full"
-                [ngClass]="{
-                  'bg-green-100 text-green-700': emp.status === 'Active',
-                  'bg-yellow-100 text-yellow-700': emp.status === 'On Leave',
-                  'bg-gray-200 text-gray-700': emp.status === 'Inactive'
-                }"
-              >
-                {{ emp.status }}
-              </span>
-            </td>
-            <td class="p-4 text-right space-x-2">
-              <button class="text-blue-600 hover:underline">Edit</button>
-              <button class="text-red-600 hover:underline">Delete</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-  </main>
+  <!-- Employee Table -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="flex items-center">
+              <div class="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                <span class="text-sm font-medium text-blue-600">JD</span>
+              </div>
+              <div class="ml-4">
+                <div class="text-sm font-medium text-gray-900">John Doe</div>
+                <div class="text-sm text-gray-500">Software Engineer</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">john@company.com</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Engineering</td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+            <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+            <button class="text-red-600 hover:text-red-900">Delete</button>
+          </td>
+        </tr>
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="flex items-center">
+              <div class="h-10 w-10 bg-purple-100 rounded-full flex items-center justify-center">
+                <span class="text-sm font-medium text-purple-600">AS</span>
+              </div>
+              <div class="ml-4">
+                <div class="text-sm font-medium text-gray-900">Alice Smith</div>
+                <div class="text-sm text-gray-500">Marketing Manager</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">alice@company.com</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Marketing</td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+            <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+            <button class="text-red-600 hover:text-red-900">Delete</button>
+          </td>
+        </tr>
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="flex items-center">
+              <div class="h-10 w-10 bg-green-100 rounded-full flex items-center justify-center">
+                <span class="text-sm font-medium text-green-600">MB</span>
+              </div>
+              <div class="ml-4">
+                <div class="text-sm font-medium text-gray-900">Mike Brown</div>
+                <div class="text-sm text-gray-500">HR Specialist</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">mike@company.com</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Human Resources</td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">On Leave</span>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+            <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+            <button class="text-red-600 hover:text-red-900">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>

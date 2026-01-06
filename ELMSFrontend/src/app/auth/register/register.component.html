@@ -1,184 +1,150 @@
-<div class="bg-background-light min-h-screen flex flex-col lg:flex-row font-display">
-
+<div class="bg-gray-50 min-h-screen flex flex-col lg:flex-row font-sans">
   <!-- LEFT IMAGE SECTION -->
-  <div class="relative w-full lg:w-1/2 h-64 lg:h-auto bg-slate-900 overflow-hidden">
+  <div class="relative w-full lg:w-1/2 h-64 lg:h-auto bg-gray-900 overflow-hidden">
     <img
       class="absolute inset-0 w-full h-full object-cover opacity-80"
       src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY1UMUAMvGDrW0L8hYtt0UdWzy9vFWh_wv5P-jKatftYRm82goEtpD84C8YVekB3EgaMcnV7ZgCZUWMx67-ODLvKCv6JpYyjWqmcmtK_Zevz-cHH6iqL1Uii1Z8Ijc6veZ-rsFuVqXGRh-JKWBtAJ3kJoY7VChHnllxFwm8syq6CDDWwS_xGkFcAyusR6YzPXNg7haI1uy6qlfCC2h_7dKapweN_DxN-f5vhd4-v2aMr0HuzFmNBvnIeqT2OvNOfjhknrtV_JXwJ5q"
       alt="Office"
     />
-    <div class="absolute inset-0 bg-black/60"></div>
-
+    <div class="absolute inset-0 bg-black opacity-60"></div>
     <div class="absolute bottom-8 left-8 text-white">
       <h2 class="text-3xl font-bold mb-2">Join the future of work</h2>
-      <p class="text-slate-200 max-w-md">
+      <p class="text-gray-200 max-w-md">
         Create your employee account and get started.
       </p>
     </div>
   </div>
 
   <!-- RIGHT FORM -->
-  <div class="flex-1 flex items-center justify-center px-6">
+  <div class="flex-1 flex items-center justify-center px-6 py-12">
     <form
       #regForm="ngForm"
-      class="w-full max-w-lg bg-white px-8 py-6 rounded-xl shadow-lg"
-      (ngSubmit)="register(regForm)">
-
-      <h1 class="text-3xl font-bold mb-4 text-center">Sign Up</h1>
+      class="w-full max-w-lg bg-white px-8 py-12 rounded-2xl shadow-2xl"
+      (ngSubmit)="register(regForm)"
+      novalidate>
+      
+      <h1 class="text-3xl font-bold mb-4 text-center text-gray-800">Sign Up</h1>
       <p class="text-gray-500 text-center mb-8">
         Create your employee account
       </p>
 
       <!-- FULL NAME -->
       <div class="mb-6">
-        <label class="block font-semibold mb-2">
-  Full Name <span class="text-red-500">*</span>
-</label>
-
-<input
-  type="text"
-  name="fullName"
-  [(ngModel)]="fullName"
-  #nameRef="ngModel"
-  required
-  placeholder="Jane Doe"
-  class="w-full border-b-2 py-3 focus:border-primary outline-none"
-/>
-
-<div class="text-red-500 text-sm mt-1" *ngIf="nameRef.invalid && nameRef.touched">
-  Full Name is required
-</div>
-
-
+        <label class="block font-semibold mb-2 text-gray-700">
+          Full Name <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          name="fullName"
+          [(ngModel)]="fullName"
+          #nameRef="ngModel"
+          required
+          placeholder="Jane Doe"
+          class="w-full border-b-2 border-gray-300 py-3 px-4 focus:border-blue-500 focus:outline-none transition-colors"
+        />
+        <div class="text-red-500 text-sm mt-1" *ngIf="nameRef.invalid && nameRef.touched">
+          Full Name is required
+        </div>
       </div>
 
       <!-- EMAIL -->
       <div class="mb-6">
-        <label class="block font-semibold mb-2">
-  Email <span class="text-red-500">*</span>
-</label>
-
-<input
-  type="email"
-  name="email"
-  [(ngModel)]="email"
-  #emailRef="ngModel"
-  required
-  pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$"
-  placeholder="name@gmail.com"
-  class="w-full border-b-2 py-3 focus:border-primary outline-none"
-/>
-
-<div class="text-red-500 text-sm mt-1" *ngIf="emailRef.invalid && emailRef.touched">
-  Email must be a valid @gmail.com address
-</div>
-
-
+        <label class="block font-semibold mb-2 text-gray-700">
+          Email <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          #emailRef="ngModel"
+          required
+          pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+          placeholder="name@gmail.com"
+          class="w-full border-b-2 border-gray-300 py-3 px-4 focus:border-blue-500 focus:outline-none transition-colors"
+        />
+        <div class="text-red-500 text-sm mt-1" *ngIf="emailRef.invalid && emailRef.touched">
+          Please enter a valid email address
+        </div>
       </div>
 
       <!-- PASSWORD -->
       <div class="mb-6">
-        <label class="block font-semibold mb-2">
-  Password <span class="text-red-500">*</span>
-</label>
-
-<input
-  type="password"
-  name="password"
-  [(ngModel)]="password"
-  #passRef="ngModel"
-  required
-  minlength="7"
-  pattern="^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{7,}$"
-  placeholder="Create a strong password"
-  (focus)="showPasswordRules = true"
-  (blur)="showPasswordRules = false"
-  class="w-full border-b-2 py-3 focus:border-primary outline-none"
-/>
-
-
-<div
-  class="text-sm text-gray-500 mt-2"
-  *ngIf="showPasswordRules">
-  Password must contain:
-  <ul class="list-disc ml-5">
-    <li>Minimum 7 characters</li>
-    <li>At least 1 letter</li>
-    <li>At least 1 number</li>
-    <li>At least 1 special character</li>
-  </ul>
-</div>
-
-<div class="text-red-500 text-sm mt-1" *ngIf="passRef.invalid && passRef.touched">
-  Password does not meet requirements
-</div>
-
-
+        <label class="block font-semibold mb-2 text-gray-700">
+          Password <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          #passRef="ngModel"
+          required
+          minlength="7"
+          placeholder="Create a strong password"
+          class="w-full border-b-2 border-gray-300 py-3 px-4 focus:border-blue-500 focus:outline-none transition-colors"
+        />
+        <div class="text-red-500 text-sm mt-1" *ngIf="passRef.invalid && passRef.touched">
+          Password must be at least 7 characters
+        </div>
       </div>
 
       <!-- CONFIRM PASSWORD -->
       <div class="mb-6">
-        <label class="block font-semibold mb-2">
-  Confirm Password <span class="text-red-500">*</span>
-</label>
-
-<input
-  type="password"
-  name="confirmPassword"
-  [(ngModel)]="confirmPassword"
-  #confirmRef="ngModel"
-  required
-  placeholder="Repeat password"
-  class="w-full border-b-2 py-3 focus:border-primary outline-none"
-/>
-
-<div
-  class="text-red-500 text-sm mt-1"
-  *ngIf="confirmRef.touched && password !== confirmPassword">
-  Passwords do not match
-</div>
-
-
+        <label class="block font-semibold mb-2 text-gray-700">
+          Confirm Password <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          #confirmRef="ngModel"
+          required
+          placeholder="Repeat password"
+          class="w-full border-b-2 border-gray-300 py-3 px-4 focus:border-blue-500 focus:outline-none transition-colors"
+        />
+        <div
+          class="text-red-500 text-sm mt-1"
+          *ngIf="confirmRef.touched && password !== confirmPassword">
+          Passwords do not match
+        </div>
       </div>
 
       <!-- TERMS -->
-      <div class="flex items-center mb-8">
-        <input
-  type="checkbox"
-  name="terms"
-  [(ngModel)]="termsAccepted"
-  #termsRef="ngModel"
-  required
-  class="mr-3"
-/>
-
-<div class="text-red-500 text-sm mt-1" *ngIf="termsRef.invalid && termsRef.touched">
-  You must accept the Terms & Privacy Policy
-</div>
-
-
-        <span class="text-sm text-gray-600">
-          I agree to the
-          <span class="text-primary cursor-pointer">Terms</span> &
-          <span class="text-primary cursor-pointer">Privacy Policy</span>
-        </span>
+      <div class="mb-8">
+        <label class="flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            name="terms"
+            [(ngModel)]="termsAccepted"
+            #termsRef="ngModel"
+            required
+            class="mr-3 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+          />
+          <span class="text-sm text-gray-600">
+            I agree to the <a href="#" class="text-blue-600 hover:underline">Terms</a> &
+            <a href="#" class="text-blue-600 hover:underline ml-1">Privacy Policy</a>
+          </span>
+        </label>
+        <div class="text-red-500 text-sm mt-1" *ngIf="termsRef.invalid && termsRef.touched">
+          You must accept the Terms & Privacy Policy
+        </div>
       </div>
 
       <!-- SUBMIT -->
       <button
         type="submit"
-        class="w-full bg-primary text-white py-4 rounded-full font-bold hover:bg-blue-600 transition">
+        [disabled]="regForm.invalid"
+        class="w-full bg-blue-600 text-white py-4 rounded-full font-bold hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-200 transform hover:-translate-y-0.5">
         Sign Up
       </button>
 
       <!-- LOGIN LINK -->
-      <p class="text-center mt-6 text-sm">
+      <p class="text-center mt-6 text-sm text-gray-600">
         Already have an account?
-        <span
-          class="text-primary cursor-pointer hover:underline"
-          (click)="goToLogin()">
+        <a
+          routerLink="/login"
+          class="text-blue-600 font-semibold hover:underline ml-1">
           Sign in
-        </span>
+        </a>
       </p>
     </form>
   </div>

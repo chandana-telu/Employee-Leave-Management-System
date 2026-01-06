@@ -1,43 +1,29 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common'; 
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule, CommonModule], 
-  templateUrl: './register.component.html'
+  imports: [CommonModule, FormsModule],
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.css']
 })
 export class RegisterComponent {
-
   fullName = '';
   email = '';
   password = '';
   confirmPassword = '';
   termsAccepted = false;
-  showPasswordRules = false;
 
   constructor(private router: Router) {}
 
   register(form: any) {
-  if (form.invalid) {
-    return; // stop submission
-  }
-
-  console.log(
-    this.fullName,
-    this.email,
-    this.password,
-    this.confirmPassword,
-    this.termsAccepted
-  );
-
-  this.router.navigate(['/login']);
-}
-
-
-  goToLogin() {
-    this.router.navigate(['/login']);
+    if (form.valid && this.password === this.confirmPassword) {
+      // Call your backend service here
+      console.log('Register:', { fullName: this.fullName, email: this.email });
+      this.router.navigate(['/login']);
+    }
   }
 }

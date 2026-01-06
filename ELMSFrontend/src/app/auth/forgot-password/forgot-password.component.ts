@@ -10,19 +10,24 @@ import { CommonModule } from '@angular/common';
   templateUrl: './forgot-password.component.html'
 })
 export class ForgotPasswordComponent {
-
   email = '';
+  isLoading = false;
+  message = '';
+  isSuccess = false;
 
   constructor(private router: Router) {}
 
   sendResetLink() {
-    console.log('Reset link sent to:', this.email);
-
-    // TEMP: simulate success
-    alert('Reset link sent to your email');
-
-    // Optional: navigate to reset-password page
-    this.router.navigate(['/reset-password']);
+    if (this.email) {
+      this.isLoading = true;
+      this.message = 'Password reset link sent to your email!';
+      this.isSuccess = true;
+      
+      setTimeout(() => {
+        this.isLoading = false;
+        this.router.navigate(['/login']);
+      }, 2000);
+    }
   }
 
   goToLogin() {

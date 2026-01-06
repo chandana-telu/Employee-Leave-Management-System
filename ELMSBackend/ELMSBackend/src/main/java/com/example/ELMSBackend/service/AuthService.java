@@ -25,18 +25,18 @@ public class AuthService {
 
     public LoginResponseDTO login(LoginRequestDTO request) {
 
-    User user = userRepo.findByUsername(request.getUsername())
+    User user = userRepo.findByEmail(request.getUsername())
             .orElseThrow(() -> new RuntimeException("User not found"));
 
     if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
         throw new RuntimeException("Invalid password");
     }
 
-    String token = jwtUtil.generateToken(user.getUsername());
+    String token = jwtUtil.generateToken(user.getEmail());
 
     return new LoginResponseDTO(
             token,
-            user.getUsername(),
+            user.getEmail(),
             user.getRole()
     );
 }

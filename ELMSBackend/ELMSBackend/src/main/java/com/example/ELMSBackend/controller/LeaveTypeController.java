@@ -42,6 +42,12 @@ public class LeaveTypeController {
         return ResponseEntity.ok(leaveTypeService.saveLeaveType(leaveType));
     }
 
+    @DeleteMapping("/all")
+    public ResponseEntity<Void> deleteAllLeaveTypes() {
+        leaveTypeService.deleteAllLeaveTypes();
+        return ResponseEntity.ok().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteLeaveType(@PathVariable Long id) {
         leaveTypeService.deleteLeaveType(id);
