@@ -42,12 +42,12 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div>
           <label class="block text-sm font-medium mb-2">Start Date</label>
-          <input type="date" formControlName="startDate" class="w-full p-2 border rounded">
+          <input type="date" formControlName="startDate" [min]="minDate" class="w-full p-2 border rounded">
         </div>
         
         <div>
           <label class="block text-sm font-medium mb-2">End Date</label>
-          <input type="date" formControlName="endDate" class="w-full p-2 border rounded">
+          <input type="date" formControlName="endDate" [min]="minDate" class="w-full p-2 border rounded">
         </div>
       </div>
       

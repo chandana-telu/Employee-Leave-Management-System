@@ -60,7 +60,14 @@ import { LeaveService } from '../../core/services/leave.service';
                  'bg-blue-50': day.isToday,
                  'bg-red-50': day.hasOverlap
                }">
-            <div class="text-sm font-medium text-gray-900 mb-1">{{ day.date.getDate() }}</div>
+            <div class="text-sm font-medium mb-1"
+                 [ngClass]="{
+                   'text-red-600': day.isSunday || day.isHoliday,
+                   'text-gray-900': !day.isSunday && !day.isHoliday
+                 }">
+              {{ day.date.getDate() }}
+              <span *ngIf="day.isHoliday" class="text-xs block">{{ day.holidayName }}</span>
+            </div>
             
             <!-- Leave Events -->
             <div class="space-y-1">
@@ -148,6 +155,14 @@ export class TeamCalendarComponent implements OnInit {
   showEventModal = false;
   selectedEvent: any = null;
   managerId: number = 0;
+  indianHolidays: { month: number, day: number, name: string }[] = [
+    { month: 0, day: 1, name: 'New Year' },
+    { month: 0, day: 26, name: 'Republic Day' },
+    { month: 4, day: 1, name: 'May Day' },
+    { month: 7, day: 15, name: 'Independence Day' },
+    { month: 9, day: 2, name: 'Gandhi Jayanti' },
+    { month: 11, day: 25, name: 'Christmas' }
+  ];
   
   monthlyStats = {
     totalLeaves: 0,
@@ -233,6 +248,8 @@ export class TeamCalendarComponent implements OnInit {
       
       const dayEvents = this.getEventsForDate(date);
       const hasOverlap = dayEvents.length > 1;
+      const isSunday = date.getDay() === 0;
+      const holiday = this.getHolidayForDate(date);
       
       this.calendarDays.push({
         date: date,
@@ -240,7 +257,10 @@ export class TeamCalendarComponent implements OnInit {
         isToday: this.isSameDay(date, today),
         events: dayEvents,
         hasOverlap: hasOverlap,
-        overlapCount: dayEvents.length
+        overlapCount: dayEvents.length,
+        isSunday: isSunday,
+        isHoliday: holiday !== null,
+        holidayName: holiday
       });
     }
   }
@@ -268,6 +288,13 @@ export class TeamCalendarComponent implements OnInit {
     return date1.getDate() === date2.getDate() &&
            date1.getMonth() === date2.getMonth() &&
            date1.getFullYear() === date2.getFullYear();
+  }
+
+  getHolidayForDate(date: Date): string | null {
+    const holiday = this.indianHolidays.find(h => 
+      h.month === date.getMonth() && h.day === date.getDate()
+    );
+    return holiday ? holiday.name : null;
   }
 
   previousMonth() {

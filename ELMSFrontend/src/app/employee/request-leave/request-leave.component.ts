@@ -16,6 +16,7 @@ export class RequestLeaveComponent implements OnInit {
   isSubmitting = false;
   successMessage = '';
   errorMessage = '';
+  minDate: string;
 
   constructor(
     private fb: FormBuilder,
@@ -23,6 +24,10 @@ export class RequestLeaveComponent implements OnInit {
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {
+    // Set minimum date to today
+    const today = new Date();
+    this.minDate = today.toISOString().split('T')[0];
+    
     this.leaveForm = this.fb.group({
       leaveTypeId: ['', Validators.required],
       startDate: ['', Validators.required],
@@ -50,6 +55,16 @@ export class RequestLeaveComponent implements OnInit {
 
   onSubmit() {
     if (this.leaveForm.valid) {
+      // Validate dates are not in the past
+      const startDate = new Date(this.leaveForm.value.startDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (startDate < today) {
+        this.errorMessage = 'Cannot apply for leave in the past. Please select current or future dates.';
+        return;
+      }
+      
       this.isSubmitting = true;
       this.errorMessage = '';
       this.successMessage = '';
@@ -91,6 +106,7 @@ export class RequestLeaveComponent implements OnInit {
           console.error('Error details:', error.error);
           this.errorMessage = error.error?.message || 'Failed to submit leave request. Please try again.';
           this.isSubmitting = false;
+          this.cdr.detectChanges();
         }
       });
     } else {
