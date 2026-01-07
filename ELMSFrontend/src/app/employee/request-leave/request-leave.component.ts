@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { LeaveService } from '../../core/services/leave.service';
@@ -20,7 +20,8 @@ export class RequestLeaveComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private leaveService: LeaveService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {
     this.leaveForm = this.fb.group({
       leaveTypeId: ['', Validators.required],
@@ -38,6 +39,7 @@ export class RequestLeaveComponent implements OnInit {
       next: (types) => {
         console.log('Leave types loaded:', types);
         this.leaveTypes = types;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Error loading leave types:', error);

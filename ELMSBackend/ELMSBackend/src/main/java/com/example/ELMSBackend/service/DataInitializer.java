@@ -1,13 +1,27 @@
 package com.example.ELMSBackend.service;
 
-import jakarta.annotation.PostConstruct;
+import java.util.Arrays;
+import java.util.List;
+
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.example.ELMSBackend.entity.*;
-import com.example.ELMSBackend.repository.*;
-import java.util.Arrays;
-import java.util.List;
+
+import com.example.ELMSBackend.entity.Employee;
+import com.example.ELMSBackend.entity.LeaveBalance;
+import com.example.ELMSBackend.entity.LeaveRequest;
+import com.example.ELMSBackend.entity.LeaveType;
+import com.example.ELMSBackend.entity.Role;
+import com.example.ELMSBackend.entity.User;
+import com.example.ELMSBackend.repository.EmployeeRepository;
+import com.example.ELMSBackend.repository.LeaveBalanceRepository;
+import com.example.ELMSBackend.repository.LeaveRequestRepository;
+import com.example.ELMSBackend.repository.RoleRepository;
+import com.example.ELMSBackend.repository.UserRepository;
+
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class DataInitializer {
@@ -101,15 +115,15 @@ public class DataInitializer {
             createUser("david.rodriguez@nexustech.com", "David@2024", "ADMIN", "David Rodriguez", "IT", "IT Director", null);
             createUser("lisa.chen@nexustech.com", "Lisa@2024", "ADMIN", "Lisa Chen", "Operations", "Operations Director", null);
             
-            // Managers (no managerId - they are managers themselves)
+            // Managers
             createUser("michael.thompson@nexustech.com", "Michael@123", "MANAGER", "Michael Thompson", "Engineering", "Engineering Manager", null);
             createUser("sarah.wilson@nexustech.com", "Sarah@456", "MANAGER", "Sarah Wilson", "Marketing", "Marketing Manager", null);
             
-            // Employees under Michael Thompson (ID: 4)
+            // Employees under Michael Thompson
             createUser("john.doe@nexustech.com", "John@789", "EMPLOYEE", "John Doe", "Engineering", "Software Developer", 4L);
             createUser("jane.smith@nexustech.com", "Jane@321", "EMPLOYEE", "Jane Smith", "Engineering", "Frontend Developer", 4L);
             
-            // Employees under Sarah Wilson (ID: 5)
+            // Employees under Sarah Wilson
             createUser("mike.johnson@nexustech.com", "Mike@654", "EMPLOYEE", "Mike Johnson", "Marketing", "Marketing Specialist", 5L);
             createUser("emily.davis@nexustech.com", "Emily@987", "EMPLOYEE", "Emily Davis", "HR", "HR Specialist", 5L);
             createUser("robert.brown@nexustech.com", "Robert@147", "EMPLOYEE", "Robert Brown", "Finance", "Financial Analyst", 5L);
@@ -139,51 +153,26 @@ public class DataInitializer {
     }
     
     private void initLeaveBalances() {
-        if (leaveBalanceRepository.count() == 0) {
-            List<User> employees = userRepository.findAll();
-            
-            for (User employee : employees) {
-                Long empId = employee.getId();
+        List<User> employees = userRepository.findAll();
+        List<LeaveType> leaveTypes = leaveTypeService.getAllLeaveTypes();
+        
+        for (User employee : employees) {
+            for (LeaveType leaveType : leaveTypes) {
+                // Check if balance already exists
+                Optional<LeaveBalance> existing = leaveBalanceRepository
+                    .findByEmployeeIdAndLeaveTypeId(employee.getId(), leaveType.getId());
                 
-                // Annual Leave - different remaining days based on usage
-                LeaveBalance annualLeave = new LeaveBalance();
-                annualLeave.setEmployeeId(empId);
-                annualLeave.setLeaveTypeId(1L);
-                annualLeave.setTotalDays(20);
-                int annualRemaining = switch (empId.intValue()) {
-                    case 6 -> 17; // John: 3 used
-                    case 7 -> 17; // Jane: 3 used  
-                    case 8 -> 20; // Mike: 0 used (pending)
-                    case 9 -> 14; // Emily: 6 used
-                    case 10 -> 17; // Robert: 3 used
-                    default -> 20;
-                };
-                annualLeave.setRemainingDays(annualRemaining);
-                leaveBalanceRepository.save(annualLeave);
-                
-                // Sick Leave
-                LeaveBalance sickLeave = new LeaveBalance();
-                sickLeave.setEmployeeId(empId);
-                sickLeave.setLeaveTypeId(2L);
-                sickLeave.setTotalDays(10);
-                int sickRemaining = switch (empId.intValue()) {
-                    case 8 -> 9; // Mike: 1 used
-                    case 10 -> 7; // Robert: 3 used
-                    default -> 10;
-                };
-                sickLeave.setRemainingDays(sickRemaining);
-                leaveBalanceRepository.save(sickLeave);
-                
-                // Casual Leave
-                LeaveBalance casualLeave = new LeaveBalance();
-                casualLeave.setEmployeeId(empId);
-                casualLeave.setLeaveTypeId(3L);
-                casualLeave.setTotalDays(12);
-                casualLeave.setRemainingDays(12); // No casual leaves used yet
-                leaveBalanceRepository.save(casualLeave);
+                if (existing.isEmpty()) {
+                    LeaveBalance balance = new LeaveBalance();
+                    balance.setEmployeeId(employee.getId());
+                    balance.setLeaveTypeId(leaveType.getId());
+                    balance.setTotalDays(leaveType.getMaxDaysPerYear());
+                    balance.setRemainingDays(leaveType.getMaxDaysPerYear());
+                    leaveBalanceRepository.save(balance);
+                }
             }
-            System.out.println("✅ Leave balances initialized with realistic data");
         }
+        System.out.println("✅ Leave balances initialized for all users and leave types");
     }
     
     private void initSampleLeaveRequests() {

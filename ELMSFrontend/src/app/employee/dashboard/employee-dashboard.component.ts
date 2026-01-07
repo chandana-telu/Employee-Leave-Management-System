@@ -16,12 +16,23 @@ export class EmployeeDashboardComponent implements OnInit {
   pendingRequests = 0;
   recentRequests: any[] = [];
 
+  leaveTypes: any[] = [];
+
   constructor(private router: Router, private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    this.loadLeaveBalance();
+    this.loadLeaveTypes();
     this.loadPendingRequests();
-    this.loadRecentRequests();
+  }
+
+  loadLeaveTypes() {
+    this.http.get<any[]>('http://localhost:8080/api/leave-types').subscribe({
+      next: (types) => {
+        this.leaveTypes = types;
+        this.loadLeaveBalance();
+      },
+      error: (error) => console.error('Error loading leave types:', error)
+    });
   }
 
   loadLeaveBalance() {
@@ -43,8 +54,7 @@ export class EmployeeDashboardComponent implements OnInit {
         next: (balance) => {
           console.log('Balance response:', balance);
           this.leaveBalance = balance;
-          this.calculateTotals();
-          this.cdr.detectChanges(); // Force UI update
+          this.loadRecentRequests(); // Load requests first to calculate used days
         },
         error: (error) => {
           console.error('Error loading leave balance:', error);
@@ -76,15 +86,13 @@ export class EmployeeDashboardComponent implements OnInit {
 
   calculateTotals() {
     console.log('Calculating totals from balance:', this.leaveBalance);
-    this.totalAvailable = this.leaveBalance.reduce((sum, item) => {
-      console.log('Adding remaining days:', item.remainingDays);
-      return sum + item.remainingDays;
-    }, 0);
-    this.totalUsed = this.leaveBalance.reduce((sum, item) => {
-      const used = item.totalDays - item.remainingDays;
-      console.log('Used days for type', item.leaveTypeId, ':', used);
-      return sum + used;
-    }, 0);
+    
+    // Find Annual Leave by leaveTypeId 1 (first occurrence)
+    const annualBalance = this.leaveBalance.find(item => item.leaveTypeId === 1);
+    
+    this.totalAvailable = annualBalance ? annualBalance.remainingDays : 0;
+    this.totalUsed = annualBalance ? (annualBalance.totalDays - annualBalance.remainingDays) : 0;
+    
     console.log('Total Available:', this.totalAvailable, 'Total Used:', this.totalUsed);
   }
 
@@ -117,6 +125,7 @@ export class EmployeeDashboardComponent implements OnInit {
           this.recentRequests = requests
             .sort((a, b) => new Date(b.appliedOn).getTime() - new Date(a.appliedOn).getTime())
             .slice(0, 2);
+          this.calculateTotals();
           this.cdr.detectChanges();
         },
         error: (error) => {
@@ -135,11 +144,7 @@ export class EmployeeDashboardComponent implements OnInit {
   }
 
   getLeaveTypeName(typeId: number): string {
-    switch(typeId) {
-      case 1: return 'Annual Leave';
-      case 2: return 'Sick Leave';
-      case 3: return 'Casual Leave';
-      default: return 'Leave';
-    }
+    const leaveType = this.leaveTypes.find(t => t.id === typeId);
+    return leaveType ? leaveType.name : 'Leave';
   }
 }

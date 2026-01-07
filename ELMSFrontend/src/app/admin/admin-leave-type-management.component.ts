@@ -168,7 +168,13 @@ export class AdminLeaveTypeManagementComponent implements OnInit {
 
   saveLeaveType() {
     if (this.leaveTypeForm.valid) {
-      const formData = this.leaveTypeForm.value;
+      const formData = {
+        name: this.leaveTypeForm.value.name,
+        maxDaysPerYear: this.leaveTypeForm.value.maxDaysPerYear,
+        paid: this.leaveTypeForm.value.paid || false,
+        carryForward: this.leaveTypeForm.value.carryForward || false,
+        requiresDocument: this.leaveTypeForm.value.requiresDocument || false
+      };
       console.log('Saving leave type:', formData);
       
       if (this.showCreateModal) {
@@ -179,7 +185,10 @@ export class AdminLeaveTypeManagementComponent implements OnInit {
             this.loadLeaveTypes();
             this.closeModal();
           },
-          error: (error) => console.error('Error creating leave type:', error)
+          error: (error) => {
+            console.error('Error creating leave type:', error);
+            alert('Error creating leave type: ' + (error.error?.message || error.message || 'Unknown error'));
+          }
         });
       } else if (this.showEditModal && this.editingLeaveType) {
         console.log('Updating leave type with ID:', this.editingLeaveType.id);
@@ -189,7 +198,10 @@ export class AdminLeaveTypeManagementComponent implements OnInit {
             this.loadLeaveTypes();
             this.closeModal();
           },
-          error: (error) => console.error('Error updating leave type:', error)
+          error: (error) => {
+            console.error('Error updating leave type:', error);
+            alert('Error updating leave type: ' + (error.error?.message || error.message || 'Unknown error'));
+          }
         });
       }
     } else {

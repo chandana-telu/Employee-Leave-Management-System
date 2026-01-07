@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -158,30 +159,63 @@ public class AdminService {
     }
     
     public User createEmployee(Map<String, Object> employeeData) {
-        User user = new User();
-        user.setName((String) employeeData.get("name"));
-        user.setEmail((String) employeeData.get("email"));
-        user.setPassword(passwordEncoder.encode((String) employeeData.get("password")));
-        user.setRole((String) employeeData.get("role"));
-        user.setDepartment((String) employeeData.get("department"));
-        user.setStatus("ACTIVE");
-        
-        if (employeeData.get("managerId") != null) {
-            user.setManagerId(Long.valueOf(employeeData.get("managerId").toString()));
+        try {
+            System.out.println("Creating employee with data: " + employeeData);
+            
+            String password = (String) employeeData.get("password");
+            if (password == null || password.trim().isEmpty()) {
+                throw new IllegalArgumentException("Password is required");
+            }
+            
+            String email = (String) employeeData.get("email");
+            if (email == null || email.trim().isEmpty()) {
+                throw new IllegalArgumentException("Email is required");
+            }
+            
+            // Check if email already exists
+            Optional<User> existingUser = userRepository.findByEmail(email);
+            if (existingUser.isPresent()) {
+                throw new IllegalArgumentException("Email already exists");
+            }
+            
+            User user = new User();
+            user.setName((String) employeeData.get("name"));
+            user.setEmail(email);
+            user.setPassword(passwordEncoder.encode(password));
+            user.setRole((String) employeeData.get("role"));
+            user.setDepartment((String) employeeData.get("department"));
+            user.setStatus("ACTIVE");
+            
+            // Handle managerId - only set if not null and not empty
+            Object managerIdObj = employeeData.get("managerId");
+            if (managerIdObj != null && !managerIdObj.toString().trim().isEmpty() && !"null".equals(managerIdObj.toString())) {
+                try {
+                    user.setManagerId(Long.valueOf(managerIdObj.toString()));
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid managerId format, setting to null");
+                    user.setManagerId(null);
+                }
+            }
+            
+            user = userRepository.save(user);
+            System.out.println("User saved with ID: " + user.getId());
+            
+            // Create corresponding employee record
+            Employee employee = new Employee();
+            employee.setName(user.getName());
+            employee.setEmail(user.getEmail());
+            employee.setDepartment(user.getDepartment());
+            employee.setPosition(user.getRole());
+            employee.setUser(user);
+            employeeRepository.save(employee);
+            System.out.println("Employee record created");
+            
+            return user;
+        } catch (Exception e) {
+            System.err.println("Error in createEmployee: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
         }
-        
-        user = userRepository.save(user);
-        
-        // Create corresponding employee record
-        Employee employee = new Employee();
-        employee.setName(user.getName());
-        employee.setEmail(user.getEmail());
-        employee.setDepartment(user.getDepartment());
-        employee.setPosition(user.getRole());
-        employee.setUser(user);
-        employeeRepository.save(employee);
-        
-        return user;
     }
     
     public User updateEmployee(Long id, Map<String, Object> employeeData) {

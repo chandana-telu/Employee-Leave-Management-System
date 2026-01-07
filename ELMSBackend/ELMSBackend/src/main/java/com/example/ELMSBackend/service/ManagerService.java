@@ -18,13 +18,16 @@ public class ManagerService {
     private final LeaveRequestRepository leaveRequestRepository;
     private final UserRepository userRepository;
     private final LeaveBalanceRepository leaveBalanceRepository;
+    private final LeaveTypeService leaveTypeService;
     
     public ManagerService(LeaveRequestRepository leaveRequestRepository, 
                          UserRepository userRepository,
-                         LeaveBalanceRepository leaveBalanceRepository) {
+                         LeaveBalanceRepository leaveBalanceRepository,
+                         LeaveTypeService leaveTypeService) {
         this.leaveRequestRepository = leaveRequestRepository;
         this.userRepository = userRepository;
         this.leaveBalanceRepository = leaveBalanceRepository;
+        this.leaveTypeService = leaveTypeService;
     }
     
     public List<Map<String, Object>> getTeamPendingLeaves(Long managerId) {
@@ -61,8 +64,10 @@ public class ManagerService {
     }
     
     public List<Map<String, Object>> getAllTeamLeaves(Long managerId) {
+        System.out.println("DEBUG: getAllTeamLeaves called for manager ID: " + managerId);
         List<User> teamMembers = userRepository.findByManagerId(managerId);
         List<Long> teamMemberIds = teamMembers.stream().map(User::getId).collect(Collectors.toList());
+        System.out.println("DEBUG: Team member IDs: " + teamMemberIds);
         
         // Auto-reject expired pending requests
         autoRejectExpiredRequests(teamMemberIds);
@@ -70,8 +75,10 @@ public class ManagerService {
         // Only show upcoming leaves (start date >= today)
         LocalDate today = LocalDate.now();
         List<LeaveRequest> upcomingLeaves = leaveRequestRepository.findByEmployeeIdInAndStartDateGreaterThanEqualOrderByAppliedOnDesc(teamMemberIds, today);
+        System.out.println("DEBUG: Found " + upcomingLeaves.size() + " upcoming leaves");
         
         return upcomingLeaves.stream().map(leave -> {
+            System.out.println("DEBUG: Processing leave ID " + leave.getId() + " with leaveTypeId: " + leave.getLeaveTypeId());
             User employee = teamMembers.stream().filter(u -> u.getId().equals(leave.getEmployeeId())).findFirst().orElse(null);
             List<LeaveBalance> balances = leaveBalanceRepository.findByEmployeeId(leave.getEmployeeId());
             LeaveBalance balance = balances.isEmpty() ? null : balances.get(0);
@@ -80,7 +87,10 @@ public class ManagerService {
             leaveData.put("id", leave.getId());
             leaveData.put("employeeId", leave.getEmployeeId());
             leaveData.put("employeeName", employee != null ? employee.getName() : "Unknown");
-            leaveData.put("leaveType", getLeaveTypeName(leave.getLeaveTypeId()));
+            leaveData.put("leaveTypeId", leave.getLeaveTypeId());
+            String leaveTypeName = getLeaveTypeName(leave.getLeaveTypeId());
+            System.out.println("DEBUG: Leave type name resolved to: " + leaveTypeName);
+            leaveData.put("leaveType", leaveTypeName);
             leaveData.put("startDate", leave.getStartDate());
             leaveData.put("endDate", leave.getEndDate());
             leaveData.put("totalDays", leave.getTotalDays());
@@ -212,18 +222,31 @@ public class ManagerService {
     }
     
     public void approveLeave(Long leaveId, String comments) {
+        System.out.println("DEBUG: Approving leave ID: " + leaveId);
+        
         LeaveRequest leave = leaveRequestRepository.findById(leaveId)
             .orElseThrow(() -> new RuntimeException("Leave request not found"));
         
+        System.out.println("DEBUG: Found leave request - Employee ID: " + leave.getEmployeeId() + ", Leave Type ID: " + leave.getLeaveTypeId());
+        
         leave.setStatus("APPROVED");
         leaveRequestRepository.save(leave);
+        System.out.println("DEBUG: Leave status updated to APPROVED");
         
-        // Update leave balance
-        List<LeaveBalance> balances = leaveBalanceRepository.findByEmployeeId(leave.getEmployeeId());
-        LeaveBalance balance = balances.isEmpty() ? null : balances.get(0);
-        if (balance != null) {
+        // Update leave balance for the specific leave type
+        Optional<LeaveBalance> balanceOpt = leaveBalanceRepository
+            .findByEmployeeIdAndLeaveTypeId(leave.getEmployeeId(), leave.getLeaveTypeId());
+        
+        System.out.println("DEBUG: Balance found: " + balanceOpt.isPresent());
+        
+        if (balanceOpt.isPresent()) {
+            LeaveBalance balance = balanceOpt.get();
+            System.out.println("DEBUG: Current balance: " + balance.getRemainingDays() + ", Deducting: " + leave.getTotalDays());
             balance.setRemainingDays(balance.getRemainingDays() - leave.getTotalDays());
             leaveBalanceRepository.save(balance);
+            System.out.println("DEBUG: Balance updated successfully");
+        } else {
+            System.out.println("WARNING: No balance found for employee " + leave.getEmployeeId() + " and leave type " + leave.getLeaveTypeId());
         }
     }
     
@@ -261,13 +284,14 @@ public class ManagerService {
     }
     
     public List<Map<String, Object>> getLeaveTypes() {
-        List<Map<String, Object>> leaveTypes = new ArrayList<>();
-        leaveTypes.add(Map.of("id", 1, "name", "Annual Leave"));
-        leaveTypes.add(Map.of("id", 2, "name", "Sick Leave"));
-        leaveTypes.add(Map.of("id", 3, "name", "Personal Leave"));
-        leaveTypes.add(Map.of("id", 4, "name", "Maternity Leave"));
-        leaveTypes.add(Map.of("id", 5, "name", "Paternity Leave"));
-        return leaveTypes;
+        return leaveTypeService.getAllLeaveTypes().stream()
+            .map(type -> {
+                Map<String, Object> typeMap = new HashMap<>();
+                typeMap.put("id", type.getId());
+                typeMap.put("name", type.getName());
+                return typeMap;
+            })
+            .collect(Collectors.toList());
     }
     
     private List<LeaveRequest> getOverlappingLeaves(LocalDate startDate, LocalDate endDate, List<Long> teamMemberIds, Long excludeLeaveId) {
@@ -279,24 +303,32 @@ public class ManagerService {
     }
     
     private String getLeaveTypeName(Long leaveTypeId) {
-        switch (leaveTypeId.intValue()) {
-            case 1: return "Annual Leave";
-            case 2: return "Sick Leave";
-            case 3: return "Personal Leave";
-            case 4: return "Maternity Leave";
-            case 5: return "Paternity Leave";
-            default: return "Other";
-        }
+        System.out.println("DEBUG: Looking up leave type for ID: " + leaveTypeId);
+        String typeName = leaveTypeService.getAllLeaveTypes().stream()
+            .filter(type -> {
+                System.out.println("DEBUG: Comparing type ID " + type.getId() + " with " + leaveTypeId);
+                return type.getId().equals(leaveTypeId);
+            })
+            .map(type -> {
+                System.out.println("DEBUG: Found matching type: " + type.getName());
+                return type.getName();
+            })
+            .findFirst()
+            .orElse("Other");
+        System.out.println("DEBUG: Returning leave type name: " + typeName);
+        return typeName;
     }
     
     private String getLeaveTypeColor(Long leaveTypeId) {
-        switch (leaveTypeId.intValue()) {
-            case 1: return "#3498db"; // Blue for Annual
-            case 2: return "#e74c3c"; // Red for Sick
-            case 3: return "#f39c12"; // Orange for Personal
-            case 4: return "#e91e63"; // Pink for Maternity
-            case 5: return "#9c27b0"; // Purple for Paternity
-            default: return "#95a5a6"; // Gray for Other
+        String typeName = getLeaveTypeName(leaveTypeId);
+        switch (typeName) {
+            case "Annual Leave": return "#3498db";
+            case "Sick Leave": return "#e74c3c";
+            case "Casual Leave": return "#f39c12";
+            case "Maternity Leave": return "#e91e63";
+            case "Paternity Leave": return "#9c27b0";
+            case "Unpaid Leave": return "#95a5a6";
+            default: return "#95a5a6";
         }
     }
 }

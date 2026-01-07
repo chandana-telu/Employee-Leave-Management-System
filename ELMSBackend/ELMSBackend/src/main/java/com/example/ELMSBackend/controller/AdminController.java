@@ -87,8 +87,16 @@ public class AdminController {
     }
     
     @PostMapping("/employees")
-    public ResponseEntity<User> createEmployee(@RequestBody Map<String, Object> employeeData) {
-        return ResponseEntity.ok(adminService.createEmployee(employeeData));
+    public ResponseEntity<?> createEmployee(@RequestBody Map<String, Object> employeeData) {
+        try {
+            System.out.println("Received employee data: " + employeeData);
+            User user = adminService.createEmployee(employeeData);
+            return ResponseEntity.ok(user);
+        } catch (Exception e) {
+            System.err.println("Error creating employee: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
     
     @PutMapping("/employees/{id}")

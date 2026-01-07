@@ -415,7 +415,7 @@ export class ManagerDashboardComponent implements OnInit {
 
   quickApprove(requestId: number) {
     console.log('DEBUG: Approving request ID:', requestId);
-    this.http.post(`http://localhost:8080/api/manager/leaves/${requestId}/approve`, {})
+    this.http.post(`http://localhost:8080/api/manager/leaves/${requestId}/approve`, {}, { responseType: 'text' })
       .subscribe({
         next: (response) => {
           console.log('DEBUG: Approve response:', response);
@@ -449,7 +449,7 @@ export class ManagerDashboardComponent implements OnInit {
 
     console.log('DEBUG: Rejecting request ID:', this.selectedRequest.id, 'with comments:', this.rejectComments);
     this.http.post(`http://localhost:8080/api/manager/leaves/${this.selectedRequest.id}/reject`, 
-      { comments: this.rejectComments })
+      { comments: this.rejectComments }, { responseType: 'text' })
       .subscribe({
         next: (response) => {
           console.log('DEBUG: Reject response:', response);

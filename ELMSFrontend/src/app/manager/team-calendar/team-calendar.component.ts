@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
+import { LeaveService } from '../../core/services/leave.service';
 
 @Component({
   selector: 'app-team-calendar',
@@ -38,25 +39,9 @@ import { AuthService } from '../../core/services/auth.service';
 
         <!-- Legend -->
         <div class="flex flex-wrap gap-4 mb-6">
-          <div class="flex items-center">
-            <div class="w-4 h-4 bg-blue-500 rounded mr-2"></div>
-            <span class="text-sm text-gray-600">Annual Leave</span>
-          </div>
-          <div class="flex items-center">
-            <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
-            <span class="text-sm text-gray-600">Sick Leave</span>
-          </div>
-          <div class="flex items-center">
-            <div class="w-4 h-4 bg-orange-500 rounded mr-2"></div>
-            <span class="text-sm text-gray-600">Personal Leave</span>
-          </div>
-          <div class="flex items-center">
-            <div class="w-4 h-4 bg-pink-500 rounded mr-2"></div>
-            <span class="text-sm text-gray-600">Maternity Leave</span>
-          </div>
-          <div class="flex items-center">
-            <div class="w-4 h-4 bg-purple-500 rounded mr-2"></div>
-            <span class="text-sm text-gray-600">Paternity Leave</span>
+          <div *ngFor="let leaveType of leaveTypes" class="flex items-center">
+            <div class="w-4 h-4 rounded mr-2" [style.background-color]="getLeaveTypeColor(leaveType.name)"></div>
+            <span class="text-sm text-gray-600">{{ leaveType.name }}</span>
           </div>
         </div>
 
@@ -159,6 +144,7 @@ export class TeamCalendarComponent implements OnInit {
   calendarDays: any[] = [];
   dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   teamLeaves: any[] = [];
+  leaveTypes: any[] = [];
   showEventModal = false;
   selectedEvent: any = null;
   managerId: number = 0;
@@ -174,11 +160,13 @@ export class TeamCalendarComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private authService: AuthService,
+    private leaveService: LeaveService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
     this.managerId = this.getManagerId();
+    this.loadLeaveTypes();
     this.loadCalendarData();
   }
 
@@ -189,6 +177,16 @@ export class TeamCalendarComponent implements OnInit {
       'sarah.wilson@nexustech.com': 5
     };
     return managerEmailToId[userEmail] || 4;
+  }
+
+  loadLeaveTypes() {
+    this.leaveService.getLeaveTypes().subscribe({
+      next: (types) => {
+        this.leaveTypes = types;
+        this.cdr.detectChanges();
+      },
+      error: (error) => console.error('Error loading leave types:', error)
+    });
   }
 
   loadCalendarData() {
@@ -204,6 +202,18 @@ export class TeamCalendarComponent implements OnInit {
         },
         error: (error) => console.error('Error loading calendar data:', error)
       });
+  }
+
+  getLeaveTypeColor(leaveTypeName: string): string {
+    const colorMap: { [key: string]: string } = {
+      'Annual Leave': '#3b82f6',
+      'Sick Leave': '#ef4444',
+      'Casual Leave': '#f97316',
+      'Maternity Leave': '#ec4899',
+      'Paternity Leave': '#a855f7',
+      'Unpaid Leave': '#6b7280'
+    };
+    return colorMap[leaveTypeName] || '#3b82f6';
   }
 
   generateCalendar() {

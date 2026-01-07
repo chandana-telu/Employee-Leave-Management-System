@@ -58,13 +58,24 @@ import { FormsModule } from '@angular/forms';
 export class LeaveHistoryComponent implements OnInit {
   leaveHistory: any[] = [];
   allLeaveHistory: any[] = [];
+  leaveTypes: any[] = [];
   selectedLeaveType = '';
   selectedDate = '';
 
   constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
+    this.loadLeaveTypes();
     this.loadLeaveHistory();
+  }
+
+  loadLeaveTypes() {
+    this.http.get<any[]>('http://localhost:8080/api/leave-types').subscribe({
+      next: (types) => {
+        this.leaveTypes = types;
+      },
+      error: (error) => console.error('Error loading leave types:', error)
+    });
   }
 
   loadLeaveHistory() {
@@ -94,15 +105,8 @@ export class LeaveHistoryComponent implements OnInit {
   }
 
   getLeaveTypeName(typeId: number): string {
-    switch(typeId) {
-      case 1: return 'Annual Leave';
-      case 2: return 'Sick Leave';
-      case 3: return 'Casual Leave';
-      case 4: return 'Maternity Leave';
-      case 5: return 'Paternity Leave';
-      case 6: return 'Unpaid Leave';
-      default: return 'Leave';
-    }
+    const leaveType = this.leaveTypes.find(t => t.id === typeId);
+    return leaveType ? leaveType.name : 'Leave';
   }
 
   getStatusClass(status: string): string {

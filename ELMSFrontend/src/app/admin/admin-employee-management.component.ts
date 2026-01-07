@@ -147,7 +147,7 @@ export class AdminEmployeeManagementComponent implements OnInit {
     this.employeeForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: [''],
+      password: ['', Validators.required],
       role: ['', Validators.required],
       department: ['', Validators.required],
       managerId: [null]
@@ -210,12 +210,16 @@ export class AdminEmployeeManagementComponent implements OnInit {
       department: employee.department,
       managerId: employee.managerId
     });
+    // Remove password requirement for edit
+    this.employeeForm.get('password')?.clearValidators();
+    this.employeeForm.get('password')?.updateValueAndValidity();
     this.showEditModal = true;
   }
 
   saveEmployee() {
     if (this.employeeForm.valid) {
       const formData = this.employeeForm.value;
+      console.log('Submitting employee data:', formData);
       
       if (this.showAddModal) {
         this.http.post('http://localhost:8080/api/admin/employees', formData).subscribe({
@@ -223,7 +227,14 @@ export class AdminEmployeeManagementComponent implements OnInit {
             this.loadEmployees();
             this.closeModal();
           },
-          error: (error) => console.error('Error adding employee:', error)
+          error: (error) => {
+            console.error('Error adding employee:', error);
+            if (error.error && error.error.error) {
+              alert('Error: ' + error.error.error);
+            } else {
+              alert('Error adding employee. Please check console for details.');
+            }
+          }
         });
       } else {
         this.http.put(`http://localhost:8080/api/admin/employees/${this.editingEmployee.id}`, formData).subscribe({
@@ -259,5 +270,8 @@ export class AdminEmployeeManagementComponent implements OnInit {
     this.showEditModal = false;
     this.editingEmployee = null;
     this.employeeForm.reset();
+    // Restore password requirement
+    this.employeeForm.get('password')?.setValidators(Validators.required);
+    this.employeeForm.get('password')?.updateValueAndValidity();
   }
 }
