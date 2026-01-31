@@ -299,7 +299,7 @@ export class ManagerDashboardComponent implements OnInit {
   selectedRequest: any = null;
   rejectComments = '';
   managerId: number = 0;
-  statusFilter = '';
+  statusFilter = 'PENDING';
   leaveTypeFilter = '';
 
   stats = {

@@ -4,7 +4,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.ELMSBackend.entity.Employee;
 import com.example.ELMSBackend.service.EmployeeService;
+import com.example.ELMSBackend.service.ManagerService;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -12,9 +14,11 @@ import java.util.List;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
+    private final ManagerService managerService;
 
-    public EmployeeController(EmployeeService employeeService) {
+    public EmployeeController(EmployeeService employeeService, ManagerService managerService) {
         this.employeeService = employeeService;
+        this.managerService = managerService;
     }
 
     @GetMapping
@@ -31,5 +35,10 @@ public class EmployeeController {
     public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
         return ResponseEntity.ok().build();
+    }
+    
+    @GetMapping("/{employeeId}/team-calendar")
+    public ResponseEntity<List<Map<String, Object>>> getTeamCalendar(@PathVariable Long employeeId) {
+        return ResponseEntity.ok(managerService.getTeamCalendarForEmployee(employeeId));
     }
 }

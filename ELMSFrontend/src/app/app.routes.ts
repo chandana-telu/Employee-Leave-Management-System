@@ -22,28 +22,35 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   
-  { path: '', component: LayoutComponent, children: [
-    { path: 'admin', children: [
-      { path: 'dashboard', component: AdminDashboardComponent },
-      { path: 'employees', component: AdminEmployeeManagementComponent },
-      { path: 'leave-types', component: AdminLeaveTypeManagementComponent },
-      { path: 'leave-policy', component: AdminLeavePolicyComponent },
-      { path: 'reports', component: AdminReportsComponent }
-    ]},
-    { path: 'manager', children: [
-      { path: 'dashboard', component: ManagerDashboardComponent },
-      { path: 'leave-request', component: RequestLeaveComponent },
-      { path: 'team-calendar', component: TeamCalendarComponent },
-      { path: 'team-management', component: TeamManagementComponent },
-      { path: 'reports', component: ManagerReportsComponent }
-    ]},
-    { path: 'employee', children: [
-      { path: 'dashboard', component: EmployeeDashboardComponent },
-      { path: 'request-leave', component: RequestLeaveComponent },
-      { path: 'leave-history', component: LeaveHistoryComponent },
-      { path: 'manage-leaves', component: ManageLeavesComponent },
-      { path: 'notifications', component: NotificationsComponent }
-    ]}
-  ]},
+  { 
+    path: '', 
+    component: LayoutComponent, 
+    children: [
+      { path: 'admin', children: [
+        { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+        { path: 'dashboard', component: AdminDashboardComponent },
+        { path: 'employees', component: AdminEmployeeManagementComponent },
+        { path: 'leave-types', component: AdminLeaveTypeManagementComponent },
+        { path: 'leave-policy', component: AdminLeavePolicyComponent },
+        { path: 'reports', component: AdminReportsComponent }
+      ]},
+      { path: 'manager', children: [
+        { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+        { path: 'dashboard', component: ManagerDashboardComponent },
+        { path: 'leave-request', component: RequestLeaveComponent },
+        { path: 'team-calendar', component: TeamCalendarComponent },
+        { path: 'team-management', component: TeamManagementComponent },
+        { path: 'reports', component: ManagerReportsComponent }
+      ]},
+      { path: 'employee', children: [
+        { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+        { path: 'dashboard', component: EmployeeDashboardComponent },
+        { path: 'request-leave', component: RequestLeaveComponent },
+        { path: 'leave-history', component: LeaveHistoryComponent },
+        { path: 'manage-leaves', component: ManageLeavesComponent },
+        { path: 'notifications', component: NotificationsComponent }
+      ]}
+    ]
+  },
   { path: '**', redirectTo: 'login' }
 ];

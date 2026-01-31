@@ -184,10 +184,15 @@ export class TeamCalendarComponent implements OnInit {
   }
 
   private getManagerIdFromBackend() {
-    const userEmail = this.authService.getCurrentUserEmail();
+    const userEmail = localStorage.getItem('email') || this.authService.getCurrentUserEmail();
+    if (!userEmail) {
+      console.error('No email found in storage');
+      return;
+    }
     this.http.get<any>(`http://localhost:8080/api/auth/user?email=${userEmail}`).subscribe({
       next: (user) => {
         this.managerId = user.id;
+        console.log('User role:', user.role);
         this.loadLeaveTypes();
         this.loadCalendarData();
       },
@@ -213,10 +218,10 @@ export class TeamCalendarComponent implements OnInit {
   }
 
   loadCalendarData() {
+    if (!this.managerId) return;
     this.http.get<any[]>(`http://localhost:8080/api/manager/team/calendar?managerId=${this.managerId}`)
       .subscribe({
         next: (leaves) => {
-          console.log('DEBUG: Calendar data received:', leaves);
           this.teamLeaves = leaves;
           this.generateCalendar();
           this.calculateMonthlyStats();
@@ -275,7 +280,6 @@ export class TeamCalendarComponent implements OnInit {
 
   getEventsForDate(date: Date): any[] {
     const events = this.teamLeaves.filter(leave => {
-      // Parse dates as local dates to avoid timezone issues
       const startParts = leave.start.split('-');
       const endParts = leave.end.split('-');
       const startDate = new Date(parseInt(startParts[0]), parseInt(startParts[1]) - 1, parseInt(startParts[2]));
@@ -285,8 +289,9 @@ export class TeamCalendarComponent implements OnInit {
       const isInRange = compareDate >= startDate && compareDate <= endDate;
       
       if (isInRange) {
-        console.log(`DEBUG: Date ${date.toDateString()} matches leave from ${startDate.toDateString()} to ${endDate.toDateString()}`);
+        console.log('Match found:', leave.employeeName, 'on', date.toDateString());
       }
+      
       return isInRange;
     });
     return events;

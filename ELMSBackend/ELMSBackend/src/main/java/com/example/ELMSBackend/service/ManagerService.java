@@ -161,6 +161,9 @@ public class ManagerService {
         List<User> teamMembers = userRepository.findByManagerId(managerId);
         List<Long> teamMemberIds = teamMembers.stream().map(User::getId).collect(Collectors.toList());
         
+        // Include manager's own leaves
+        teamMemberIds.add(managerId);
+        
         LocalDate startDate = LocalDate.now().withDayOfMonth(1);
         LocalDate endDate = startDate.plusMonths(2).withDayOfMonth(startDate.plusMonths(2).lengthOfMonth());
         
@@ -169,14 +172,47 @@ public class ManagerService {
             teamMemberIds, "APPROVED", endDate, startDate);
         
         return calendarLeaves.stream().map(leave -> {
-            User employee = teamMembers.stream().filter(u -> u.getId().equals(leave.getEmployeeId())).findFirst().orElse(null);
+            User employee = userRepository.findById(leave.getEmployeeId()).orElse(null);
             Map<String, Object> calendarEvent = new HashMap<>();
             calendarEvent.put("id", leave.getId());
             calendarEvent.put("title", (employee != null ? employee.getName() : "Unknown") + " - " + getLeaveTypeName(leave.getLeaveTypeId()));
             calendarEvent.put("start", leave.getStartDate());
-            calendarEvent.put("end", leave.getEndDate()); // Use actual end date
+            calendarEvent.put("end", leave.getEndDate());
             calendarEvent.put("color", getLeaveTypeColor(leave.getLeaveTypeId()));
             calendarEvent.put("employeeName", employee != null ? employee.getName() : "Unknown");
+            calendarEvent.put("leaveType", getLeaveTypeName(leave.getLeaveTypeId()));
+            return calendarEvent;
+        }).collect(Collectors.toList());
+    }
+    
+    public List<Map<String, Object>> getTeamCalendarForEmployee(Long employeeId) {
+        User employee = userRepository.findById(employeeId).orElse(null);
+        if (employee == null || employee.getManagerId() == null) {
+            return new ArrayList<>();
+        }
+        
+        // Get all team members with same manager (peers)
+        List<User> teamMembers = userRepository.findByManagerId(employee.getManagerId());
+        List<Long> teamMemberIds = teamMembers.stream().map(User::getId).collect(Collectors.toList());
+        
+        // Include manager's leaves too
+        teamMemberIds.add(employee.getManagerId());
+        
+        LocalDate startDate = LocalDate.now().withDayOfMonth(1);
+        LocalDate endDate = startDate.plusMonths(2).withDayOfMonth(startDate.plusMonths(2).lengthOfMonth());
+        
+        List<LeaveRequest> calendarLeaves = leaveRequestRepository.findByEmployeeIdInAndStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+            teamMemberIds, "APPROVED", endDate, startDate);
+        
+        return calendarLeaves.stream().map(leave -> {
+            User emp = userRepository.findById(leave.getEmployeeId()).orElse(null);
+            Map<String, Object> calendarEvent = new HashMap<>();
+            calendarEvent.put("id", leave.getId());
+            calendarEvent.put("title", (emp != null ? emp.getName() : "Unknown") + " - " + getLeaveTypeName(leave.getLeaveTypeId()));
+            calendarEvent.put("start", leave.getStartDate());
+            calendarEvent.put("end", leave.getEndDate());
+            calendarEvent.put("color", getLeaveTypeColor(leave.getLeaveTypeId()));
+            calendarEvent.put("employeeName", emp != null ? emp.getName() : "Unknown");
             calendarEvent.put("leaveType", getLeaveTypeName(leave.getLeaveTypeId()));
             return calendarEvent;
         }).collect(Collectors.toList());
