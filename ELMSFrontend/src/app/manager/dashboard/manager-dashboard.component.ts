@@ -287,7 +287,13 @@ export class ManagerDashboardComponent implements OnInit {
   pendingRequests: any[] = [];
   filteredRequests: any[] = [];
   teamLeavesToday: any[] = [];
-  leaveTypes: any[] = [];
+  leaveTypes: any[] = [
+    { name: 'Annual Leave' },
+    { name: 'Sick Leave' },
+    { name: 'Personal Leave' },
+    { name: 'Maternity Leave' },
+    { name: 'Paternity Leave' }
+  ];
   showRejectModal = false;
   showDetailsModal = false;
   selectedRequest: any = null;
@@ -310,36 +316,43 @@ export class ManagerDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.managerId = this.getManagerId();
-    this.loadDashboardData();
+    this.getManagerIdFromBackend();
+  }
+
+  private getManagerIdFromBackend() {
+    const userEmail = localStorage.getItem('email') || this.authService.getCurrentUserEmail();
+    if (!userEmail) {
+      console.error('No email found in storage');
+      return;
+    }
+    this.http.get<any>(`http://localhost:8080/api/auth/user?email=${userEmail}`).subscribe({
+      next: (user) => {
+        this.managerId = user.id;
+        this.loadDashboardData();
+      },
+      error: (error) => {
+        console.error('Error fetching user data:', error);
+        this.managerId = 0;
+      }
+    });
   }
 
   private getManagerId(): number {
-    const userEmail = this.authService.getCurrentUserEmail();
-    console.log('DEBUG: Current user email:', userEmail);
-    const managerEmailToId: { [key: string]: number } = {
-      'michael.thompson@nexustech.com': 4,
-      'sarah.wilson@nexustech.com': 5
-    };
-    const managerId = managerEmailToId[userEmail] || 4;
-    console.log('DEBUG: Mapped manager ID:', managerId);
-    return managerId;
+    return this.managerId;
   }
 
   loadDashboardData() {
     this.loadDashboardStats();
     this.loadPendingRequests();
     this.loadTeamLeavesToday();
-    this.loadLeaveTypes();
   }
 
   loadDashboardStats() {
-    console.log('DEBUG: Loading dashboard stats for manager ID:', this.managerId);
+    if (!this.managerId) return;
     this.http.get<any>(`http://localhost:8080/api/manager/dashboard/stats?managerId=${this.managerId}`)
       .subscribe({
         next: (data) => {
-          console.log('DEBUG: Dashboard stats received:', data);
-          this.stats = { ...this.stats, ...data };
+          this.stats = data;
           this.cdr.detectChanges();
         },
         error: (error) => console.error('Error loading dashboard stats:', error)
@@ -347,18 +360,12 @@ export class ManagerDashboardComponent implements OnInit {
   }
 
   loadPendingRequests() {
-    console.log('DEBUG: Loading requests for manager ID:', this.managerId);
+    if (!this.managerId) return;
     this.http.get<any[]>(`http://localhost:8080/api/manager/team/leaves?managerId=${this.managerId}`)
       .subscribe({
         next: (requests) => {
-          console.log('DEBUG: Requests received:', requests);
-          console.log('DEBUG: Requests length:', requests?.length);
           this.pendingRequests = requests || [];
-          console.log('DEBUG: pendingRequests after assignment:', this.pendingRequests);
-          this.stats.pendingApprovals = this.pendingRequests.filter(r => r.status === 'PENDING').length;
-          console.log('DEBUG: Pending approvals count:', this.stats.pendingApprovals);
           this.applyFilters();
-          console.log('DEBUG: filteredRequests after applyFilters:', this.filteredRequests);
           this.cdr.detectChanges();
         },
         error: (error) => {
@@ -370,18 +377,15 @@ export class ManagerDashboardComponent implements OnInit {
   }
 
   applyFilters() {
-    console.log('DEBUG: Applying filters - statusFilter:', this.statusFilter, 'leaveTypeFilter:', this.leaveTypeFilter);
-    console.log('DEBUG: pendingRequests before filtering:', this.pendingRequests);
     this.filteredRequests = this.pendingRequests.filter(request => {
       const statusMatch = !this.statusFilter || request.status === this.statusFilter;
       const typeMatch = !this.leaveTypeFilter || request.leaveType === this.leaveTypeFilter;
-      console.log('DEBUG: Request', request.id, 'statusMatch:', statusMatch, 'typeMatch:', typeMatch);
       return statusMatch && typeMatch;
     });
-    console.log('DEBUG: filteredRequests after filtering:', this.filteredRequests);
   }
 
   loadTeamLeavesToday() {
+    if (!this.managerId) return;
     this.http.get<any[]>(`http://localhost:8080/api/manager/team/leaves/today?managerId=${this.managerId}`)
       .subscribe({
         next: (leaves) => {
@@ -392,16 +396,7 @@ export class ManagerDashboardComponent implements OnInit {
       });
   }
 
-  loadLeaveTypes() {
-    this.http.get<any[]>('http://localhost:8080/api/manager/leave-types')
-      .subscribe({
-        next: (types) => {
-          this.leaveTypes = types;
-          this.cdr.detectChanges();
-        },
-        error: (error) => console.error('Error loading leave types:', error)
-      });
-  }
+
 
   viewRequestDetails(request: any) {
     this.selectedRequest = request;
@@ -414,11 +409,9 @@ export class ManagerDashboardComponent implements OnInit {
   }
 
   quickApprove(requestId: number) {
-    console.log('DEBUG: Approving request ID:', requestId);
     this.http.post(`http://localhost:8080/api/manager/leaves/${requestId}/approve`, {}, { responseType: 'text' })
       .subscribe({
-        next: (response) => {
-          console.log('DEBUG: Approve response:', response);
+        next: () => {
           alert('Leave request approved successfully!');
           this.loadDashboardData();
         },
@@ -447,12 +440,10 @@ export class ManagerDashboardComponent implements OnInit {
       return;
     }
 
-    console.log('DEBUG: Rejecting request ID:', this.selectedRequest.id, 'with comments:', this.rejectComments);
     this.http.post(`http://localhost:8080/api/manager/leaves/${this.selectedRequest.id}/reject`, 
       { comments: this.rejectComments }, { responseType: 'text' })
       .subscribe({
-        next: (response) => {
-          console.log('DEBUG: Reject response:', response);
+        next: () => {
           alert('Leave request rejected successfully!');
           this.loadDashboardData();
           this.closeRejectModal();

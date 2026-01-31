@@ -84,14 +84,36 @@ public class DataInitializer {
             leaveTypeService.deleteAllLeaveTypes();
         }
         
+        // Update existing leave types with correct values
+        List<LeaveType> existingTypes = leaveTypeService.getAllLeaveTypes();
+        for (LeaveType type : existingTypes) {
+            boolean updated = false;
+            if ("Sick Leave".equals(type.getName()) && type.isRequiresDocument()) {
+                type.setRequiresDocument(false);
+                updated = true;
+            }
+            if ("Maternity Leave".equals(type.getName()) && type.getMaxDaysPerYear() != 182) {
+                type.setMaxDaysPerYear(182);
+                updated = true;
+            }
+            if ("Paternity Leave".equals(type.getName()) && type.isRequiresDocument()) {
+                type.setRequiresDocument(false);
+                updated = true;
+            }
+            if (updated) {
+                leaveTypeService.saveLeaveType(type);
+                System.out.println("✅ Updated leave type: " + type.getName());
+            }
+        }
+        
         // Create default leave types only if none exist
         if (leaveTypeService.getAllLeaveTypes().isEmpty()) {
             List<LeaveType> defaultTypes = Arrays.asList(
                 new LeaveType("Annual Leave", 20, true, true, false),
-                new LeaveType("Sick Leave", 10, true, false, true),
+                new LeaveType("Sick Leave", 10, true, false, false),
                 new LeaveType("Casual Leave", 12, true, false, false),
-                new LeaveType("Maternity Leave", 90, true, false, true),
-                new LeaveType("Paternity Leave", 15, true, false, true),
+                new LeaveType("Maternity Leave", 182, true, false, true),
+                new LeaveType("Paternity Leave", 15, true, false, false),
                 new LeaveType("Unpaid Leave", 30, false, false, false)
             );
 

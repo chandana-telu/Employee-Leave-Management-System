@@ -222,32 +222,21 @@ public class ManagerService {
     }
     
     public void approveLeave(Long leaveId, String comments) {
-        System.out.println("DEBUG: Approving leave ID: " + leaveId);
-        
         LeaveRequest leave = leaveRequestRepository.findById(leaveId)
             .orElseThrow(() -> new RuntimeException("Leave request not found"));
         
-        System.out.println("DEBUG: Found leave request - Employee ID: " + leave.getEmployeeId() + ", Leave Type ID: " + leave.getLeaveTypeId());
-        
-        leave.setStatus("APPROVED");
-        leaveRequestRepository.save(leave);
-        System.out.println("DEBUG: Leave status updated to APPROVED");
-        
-        // Update leave balance for the specific leave type
+        // Update leave balance BEFORE changing status
         Optional<LeaveBalance> balanceOpt = leaveBalanceRepository
             .findByEmployeeIdAndLeaveTypeId(leave.getEmployeeId(), leave.getLeaveTypeId());
         
-        System.out.println("DEBUG: Balance found: " + balanceOpt.isPresent());
-        
         if (balanceOpt.isPresent()) {
             LeaveBalance balance = balanceOpt.get();
-            System.out.println("DEBUG: Current balance: " + balance.getRemainingDays() + ", Deducting: " + leave.getTotalDays());
             balance.setRemainingDays(balance.getRemainingDays() - leave.getTotalDays());
             leaveBalanceRepository.save(balance);
-            System.out.println("DEBUG: Balance updated successfully");
-        } else {
-            System.out.println("WARNING: No balance found for employee " + leave.getEmployeeId() + " and leave type " + leave.getLeaveTypeId());
         }
+        
+        leave.setStatus("APPROVED");
+        leaveRequestRepository.save(leave);
     }
     
     public void rejectLeave(Long leaveId, String comments) {

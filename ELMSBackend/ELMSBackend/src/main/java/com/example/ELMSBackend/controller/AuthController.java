@@ -56,4 +56,22 @@ public class AuthController {
             return ResponseEntity.status(500).body(Map.of("error", "Server error: " + e.getMessage()));
         }
     }
+
+    @GetMapping("/user")
+    public ResponseEntity<?> getUserByEmail(@RequestParam String email) {
+        try {
+            User user = userService.findByEmail(email);
+            if (user != null) {
+                return ResponseEntity.ok(Map.of(
+                    "id", user.getId(),
+                    "email", user.getEmail(),
+                    "name", user.getName(),
+                    "role", user.getRole()
+                ));
+            }
+            return ResponseEntity.status(404).body(Map.of("error", "User not found"));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("error", "Server error: " + e.getMessage()));
+        }
+    }
 }

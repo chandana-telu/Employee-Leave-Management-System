@@ -180,18 +180,26 @@ export class TeamCalendarComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.managerId = this.getManagerId();
-    this.loadLeaveTypes();
-    this.loadCalendarData();
+    this.getManagerIdFromBackend();
+  }
+
+  private getManagerIdFromBackend() {
+    const userEmail = this.authService.getCurrentUserEmail();
+    this.http.get<any>(`http://localhost:8080/api/auth/user?email=${userEmail}`).subscribe({
+      next: (user) => {
+        this.managerId = user.id;
+        this.loadLeaveTypes();
+        this.loadCalendarData();
+      },
+      error: (error) => {
+        console.error('Error fetching user data:', error);
+        this.managerId = 0;
+      }
+    });
   }
 
   private getManagerId(): number {
-    const userEmail = this.authService.getCurrentUserEmail();
-    const managerEmailToId: { [key: string]: number } = {
-      'michael.thompson@nexustech.com': 4,
-      'sarah.wilson@nexustech.com': 5
-    };
-    return managerEmailToId[userEmail] || 4;
+    return this.managerId;
   }
 
   loadLeaveTypes() {

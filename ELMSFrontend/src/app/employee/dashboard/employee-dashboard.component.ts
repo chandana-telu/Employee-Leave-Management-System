@@ -1,7 +1,9 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { filter } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-employee-dashboard',
@@ -9,18 +11,35 @@ import { HttpClient } from '@angular/common/http';
   imports: [CommonModule, RouterModule],
   templateUrl: './employee-dashboard.component.html'
 })
-export class EmployeeDashboardComponent implements OnInit {
+export class EmployeeDashboardComponent implements OnInit, OnDestroy {
   leaveBalance: any[] = [];
   totalAvailable = 0;
   totalUsed = 0;
   pendingRequests = 0;
   recentRequests: any[] = [];
-
   leaveTypes: any[] = [];
+  private routerSubscription?: Subscription;
 
   constructor(private router: Router, private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
+    this.loadDashboardData();
+    
+    // Reload data when navigating back to dashboard
+    this.routerSubscription = this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      if (this.router.url === '/employee/dashboard') {
+        this.loadDashboardData();
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.routerSubscription?.unsubscribe();
+  }
+
+  loadDashboardData() {
     this.loadLeaveTypes();
     this.loadPendingRequests();
   }

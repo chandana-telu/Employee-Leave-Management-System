@@ -27,17 +27,22 @@ public class AdminService {
     private final EmployeeRepository employeeRepository;
     private final LeaveRequestRepository leaveRequestRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LeaveAutoRejectService autoRejectService;
     
     public AdminService(UserRepository userRepository, EmployeeRepository employeeRepository,
-                       LeaveRequestRepository leaveRequestRepository, PasswordEncoder passwordEncoder) {
+                       LeaveRequestRepository leaveRequestRepository, PasswordEncoder passwordEncoder,
+                       LeaveAutoRejectService autoRejectService) {
         this.userRepository = userRepository;
         this.employeeRepository = employeeRepository;
         this.leaveRequestRepository = leaveRequestRepository;
         this.passwordEncoder = passwordEncoder;
+        this.autoRejectService = autoRejectService;
     }
     
     public Map<String, Object> getDashboardStats() {
         try {
+            autoRejectService.autoRejectExpiredLeaves();
+            
             Map<String, Object> stats = new HashMap<>();
             
             // Total employees count (all users)
@@ -70,6 +75,8 @@ public class AdminService {
     
     public List<Map<String, Object>> getManagerLeaveRequests() {
         try {
+            autoRejectService.autoRejectExpiredLeaves();
+            
             List<User> managers = userRepository.findByRole("MANAGER");
             List<Map<String, Object>> managerRequests = new ArrayList<>();
             
