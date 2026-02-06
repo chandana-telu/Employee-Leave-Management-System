@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -118,7 +118,7 @@ export class AdminLeavePolicyComponent implements OnInit {
   successMessage = '';
   errorMessage = '';
 
-  constructor(private http: HttpClient, private fb: FormBuilder) {
+  constructor(private http: HttpClient, private fb: FormBuilder, private cdr: ChangeDetectorRef) {
     this.policyForm = this.fb.group({
       annualLeaveLimit: [20, [Validators.required, Validators.min(1)]],
       monthlyAccrualRate: [1.67, [Validators.required, Validators.min(0.1)]],
@@ -133,14 +133,17 @@ export class AdminLeavePolicyComponent implements OnInit {
   }
 
   loadCurrentPolicy() {
-    this.http.get<any>('http://localhost:8080/api/admin/leave-policy').subscribe({
+    this.http.get<any>('http://localhost:8080/api/admin/leave-policy', {
+      headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+    }).subscribe({
       next: (data) => {
+        console.log('Loaded policy data:', data);
         this.currentPolicy = data;
         this.policyForm.patchValue(data);
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Error loading policy:', error);
-        // Use default values if API fails
         this.policyForm.patchValue(this.currentPolicy);
       }
     });
@@ -153,26 +156,30 @@ export class AdminLeavePolicyComponent implements OnInit {
       this.errorMessage = '';
       
       const policyData = this.policyForm.value;
+      console.log('Sending policy update:', policyData);
       
-      this.http.put('http://localhost:8080/api/admin/leave-policy', policyData).subscribe({
+      this.http.put<any>('http://localhost:8080/api/admin/leave-policy', policyData).subscribe({
         next: (response) => {
+          console.log('Policy update response:', response);
           this.currentPolicy = policyData;
-          this.successMessage = 'Leave policy updated successfully!';
           this.isUpdating = false;
+          this.successMessage = 'Leave policy updated successfully!';
+          this.cdr.detectChanges();
           
-          // Clear success message after 3 seconds
           setTimeout(() => {
             this.successMessage = '';
+            this.cdr.detectChanges();
           }, 3000);
         },
         error: (error) => {
           console.error('Error updating policy:', error);
-          this.errorMessage = 'Failed to update leave policy. Please try again.';
+          this.errorMessage = error.error?.message || 'Failed to update leave policy. Please try again.';
           this.isUpdating = false;
+          this.cdr.detectChanges();
           
-          // Clear error message after 5 seconds
           setTimeout(() => {
             this.errorMessage = '';
+            this.cdr.detectChanges();
           }, 5000);
         }
       });

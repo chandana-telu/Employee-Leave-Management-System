@@ -12,13 +12,18 @@ import java.util.stream.Collectors;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.ELMSBackend.entity.Employee;
 import com.example.ELMSBackend.entity.LeaveRequest;
 import com.example.ELMSBackend.entity.User;
+import com.example.ELMSBackend.entity.LeavePolicy;
+import com.example.ELMSBackend.entity.LeaveBalance;
 import com.example.ELMSBackend.repository.EmployeeRepository;
 import com.example.ELMSBackend.repository.LeaveRequestRepository;
 import com.example.ELMSBackend.repository.UserRepository;
+import com.example.ELMSBackend.repository.LeavePolicyRepository;
+import com.example.ELMSBackend.repository.LeaveBalanceRepository;
 
 @Service
 public class AdminService {
@@ -28,15 +33,20 @@ public class AdminService {
     private final LeaveRequestRepository leaveRequestRepository;
     private final PasswordEncoder passwordEncoder;
     private final LeaveAutoRejectService autoRejectService;
+    private final LeavePolicyRepository leavePolicyRepository;
+    private final LeaveBalanceRepository leaveBalanceRepository;
     
     public AdminService(UserRepository userRepository, EmployeeRepository employeeRepository,
                        LeaveRequestRepository leaveRequestRepository, PasswordEncoder passwordEncoder,
-                       LeaveAutoRejectService autoRejectService) {
+                       LeaveAutoRejectService autoRejectService, LeavePolicyRepository leavePolicyRepository,
+                       LeaveBalanceRepository leaveBalanceRepository) {
         this.userRepository = userRepository;
         this.employeeRepository = employeeRepository;
         this.leaveRequestRepository = leaveRequestRepository;
         this.passwordEncoder = passwordEncoder;
         this.autoRejectService = autoRejectService;
+        this.leavePolicyRepository = leavePolicyRepository;
+        this.leaveBalanceRepository = leaveBalanceRepository;
     }
     
     public Map<String, Object> getDashboardStats() {
@@ -272,19 +282,65 @@ public class AdminService {
     }
     
     public Map<String, Object> getLeavePolicy() {
-        Map<String, Object> policy = new HashMap<>();
-        policy.put("annualLeaveLimit", 20);
-        policy.put("monthlyAccrualRate", 1.67);
-        policy.put("carryForwardLimit", 5);
-        policy.put("probationPeriod", 6);
-        policy.put("includeWeekendsInCalculation", false);
-        return policy;
+        List<LeavePolicy> allPolicies = leavePolicyRepository.findAll();
+        System.out.println("GET: Found " + allPolicies.size() + " policies");
+        
+        LeavePolicy policy = allPolicies.stream().findFirst().orElse(null);
+        
+        if (policy == null) {
+            policy = new LeavePolicy();
+            policy.setAnnualLeaveLimit(20);
+            policy.setMonthlyAccrualRate(1.67);
+            policy.setCarryForwardLimit(5);
+            policy.setProbationPeriod(6);
+            policy.setIncludeWeekendsInCalculation(false);
+            policy = leavePolicyRepository.save(policy);
+        }
+        
+        System.out.println("GET: Returning policy ID " + policy.getId() + " - Annual: " + policy.getAnnualLeaveLimit() + ", Monthly: " + policy.getMonthlyAccrualRate());
+        
+        Map<String, Object> policyMap = new HashMap<>();
+        policyMap.put("annualLeaveLimit", policy.getAnnualLeaveLimit());
+        policyMap.put("monthlyAccrualRate", policy.getMonthlyAccrualRate());
+        policyMap.put("carryForwardLimit", policy.getCarryForwardLimit());
+        policyMap.put("probationPeriod", policy.getProbationPeriod());
+        policyMap.put("includeWeekendsInCalculation", policy.getIncludeWeekendsInCalculation());
+        return policyMap;
     }
     
+    @Transactional
     public void updateLeavePolicy(Map<String, Object> policyData) {
-        // In a real application, this would update a policy configuration table
-        System.out.println("Leave policy updated: " + policyData);
+        try {
+            System.out.println("Updating leave policy with data: " + policyData);
+            
+            List<LeavePolicy> allPolicies = leavePolicyRepository.findAll();
+            System.out.println("Found " + allPolicies.size() + " existing policies");
+            
+            LeavePolicy policy;
+            if (allPolicies.isEmpty()) {
+                policy = new LeavePolicy();
+                System.out.println("Creating new policy");
+            } else {
+                policy = allPolicies.get(0);
+                System.out.println("Updating existing policy with ID: " + policy.getId());
+            }
+            
+            policy.setAnnualLeaveLimit(((Number) policyData.get("annualLeaveLimit")).intValue());
+            policy.setMonthlyAccrualRate(((Number) policyData.get("monthlyAccrualRate")).doubleValue());
+            policy.setCarryForwardLimit(((Number) policyData.get("carryForwardLimit")).intValue());
+            policy.setProbationPeriod(((Number) policyData.get("probationPeriod")).intValue());
+            policy.setIncludeWeekendsInCalculation((Boolean) policyData.get("includeWeekendsInCalculation"));
+            
+            policy = leavePolicyRepository.saveAndFlush(policy);
+            System.out.println("Leave policy saved successfully with ID: " + policy.getId());
+            System.out.println("Saved values - Annual: " + policy.getAnnualLeaveLimit() + ", Monthly: " + policy.getMonthlyAccrualRate());
+        } catch (Exception e) {
+            System.err.println("Error updating leave policy: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Failed to update leave policy: " + e.getMessage());
+        }
     }
+
     
     public Map<String, Object> getReportsSummary() {
         Map<String, Object> summary = new HashMap<>();

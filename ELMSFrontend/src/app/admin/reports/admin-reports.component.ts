@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 
@@ -127,28 +127,37 @@ export class AdminReportsComponent implements OnInit {
   monthlyTrends: any[] = [];
   departmentUsage: any[] = [];
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.loadReportsData();
   }
 
   loadReportsData() {
-    // Load summary data
     this.http.get<any>('http://localhost:8080/api/admin/reports/summary').subscribe({
-      next: (data) => this.summary = data,
+      next: (data) => {
+        console.log('Summary data:', data);
+        this.summary = data;
+        this.cdr.detectChanges();
+      },
       error: (error) => console.error('Error loading summary:', error)
     });
 
-    // Load monthly trends
     this.http.get<any[]>('http://localhost:8080/api/admin/reports/monthly-trends').subscribe({
-      next: (data) => this.monthlyTrends = data,
+      next: (data) => {
+        console.log('Monthly trends:', data);
+        this.monthlyTrends = data;
+        this.cdr.detectChanges();
+      },
       error: (error) => console.error('Error loading trends:', error)
     });
 
-    // Load department usage
     this.http.get<any[]>('http://localhost:8080/api/admin/reports/department-usage').subscribe({
-      next: (data) => this.departmentUsage = data,
+      next: (data) => {
+        console.log('Department usage:', data);
+        this.departmentUsage = data;
+        this.cdr.detectChanges();
+      },
       error: (error) => console.error('Error loading department usage:', error)
     });
   }

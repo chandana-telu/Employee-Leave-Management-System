@@ -15,11 +15,13 @@ import com.example.ELMSBackend.entity.LeaveRequest;
 import com.example.ELMSBackend.entity.LeaveType;
 import com.example.ELMSBackend.entity.Role;
 import com.example.ELMSBackend.entity.User;
+import com.example.ELMSBackend.entity.LeavePolicy;
 import com.example.ELMSBackend.repository.EmployeeRepository;
 import com.example.ELMSBackend.repository.LeaveBalanceRepository;
 import com.example.ELMSBackend.repository.LeaveRequestRepository;
 import com.example.ELMSBackend.repository.RoleRepository;
 import com.example.ELMSBackend.repository.UserRepository;
+import com.example.ELMSBackend.repository.LeavePolicyRepository;
 
 import jakarta.annotation.PostConstruct;
 
@@ -44,6 +46,9 @@ public class DataInitializer {
     
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private LeavePolicyRepository leavePolicyRepository;
 
     public DataInitializer(LeaveTypeService leaveTypeService) {
         this.leaveTypeService = leaveTypeService;
@@ -53,6 +58,7 @@ public class DataInitializer {
     public void initData() {
         initRoles();
         initLeaveTypes();
+        initLeavePolicy();
         initUsers();
         initLeaveBalances();
         initSampleLeaveRequests();
@@ -124,6 +130,19 @@ public class DataInitializer {
         }
         
         System.out.println("ℹ️ Total leave types in database: " + leaveTypeService.getAllLeaveTypes().size());
+    }
+    
+    private void initLeavePolicy() {
+        if (leavePolicyRepository.count() == 0) {
+            LeavePolicy policy = new LeavePolicy();
+            policy.setAnnualLeaveLimit(20);
+            policy.setMonthlyAccrualRate(1.67);
+            policy.setCarryForwardLimit(5);
+            policy.setProbationPeriod(6);
+            policy.setIncludeWeekendsInCalculation(false);
+            leavePolicyRepository.save(policy);
+            System.out.println("✅ Leave policy initialized");
+        }
     }
     
     private void initUsers() {

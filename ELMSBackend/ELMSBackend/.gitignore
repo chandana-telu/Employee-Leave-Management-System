@@ -47,3 +47,4 @@ logs/
 # Environment
 application.properties
 application.yml
+.env
